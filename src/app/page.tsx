@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 
-/** No public landing page: "/" sends people to sign in or to their home page. */
+/** The proxy sends signed-in people to their home page; this is the fallback. */
 export default function Page() {
-  redirect("/post-login")
+  redirect("/login")
 }

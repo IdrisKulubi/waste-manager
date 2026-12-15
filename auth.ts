@@ -1,181 +1,174 @@
-import NextAuth, { DefaultSession } from "next-auth";
-import Google from "next-auth/providers/google";
-import Credentials from "next-auth/providers/credentials";
-import { DrizzleAdapter } from "@auth/drizzle-adapter";
-import { eq } from "drizzle-orm";
-import bcrypt from "bcryptjs";
-import db from "./db/drizzle";
-import {
-  accounts,
-  sessions,
-  users,
-  userProfiles,
-  verificationTokens,
-} from "./db/schema";
+import NextAuth, { CredentialsSignin, type DefaultSession } from "next-auth"
+import Credentials from "next-auth/providers/credentials"
+import bcrypt from "bcryptjs"
+import { eq, sql } from "drizzle-orm"
+import db from "./db/drizzle"
+import { appUser } from "./db/schema"
+import { audit, ipFromHeaders } from "./src/lib/audit"
+import { decideLogin, parseLoginIdentifier } from "./src/lib/auth/credentials"
+import { isAppRole, type AppRole } from "./src/lib/auth/roles"
+
+/**
+ * Auth.js (NextAuth v5): username or phone + password only (ADM-01).
+ * No self-registration, no social login (ADM-02). JWT sessions, 8 hours (§12.1 item 3).
+ *
+ * The token is only a hint for the proxy. Every page, action and route re-reads the
+ * user from the database through src/lib/auth/session.ts, so a deactivated user or a
+ * role change takes effect at once, not when the token expires.
+ */
 
 declare module "next-auth" {
   interface Session {
     user: {
-      id: string;
-      email: string;
-      role?: string;
-      firstName?: string;
-      lastName?: string;
-      phoneNumber?: string;
-      organization?: string;
-      profileCompleted?: boolean;
-      hasProfile: boolean;
-    } & DefaultSession["user"];
+      id: string
+      username: string
+      role: AppRole
+      mustChangePassword: boolean
+      siteId: string | null
+    } & DefaultSession["user"]
+  }
+  interface User {
+    username?: string
+    role?: AppRole
+    mustChangePassword?: boolean
+    siteId?: string | null
   }
 }
 
-export const {
-  handlers: { GET, POST },
-  auth,
-  signIn,
-  signOut,
-} = NextAuth({
+/** Shown to the person when their account is locked (ADM-09). */
+class AccountLocked extends CredentialsSignin {
+  code = "locked"
+}
+
+const SESSION_HOURS = 8
+
+// Compared against when the username does not exist, so a wrong username takes
+// as long as a wrong password (no way to probe which usernames exist).
+const DUMMY_HASH = "$2b$12$ziR/Jjkj6pMfP4IRgOuA4e4mQGf.6qXeWsRaf5P8NBnNK4/NaK1Di"
+
+export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
+  session: { strategy: "jwt", maxAge: SESSION_HOURS * 60 * 60 },
+  jwt: { maxAge: SESSION_HOURS * 60 * 60 },
+  pages: { signIn: "/login", error: "/login" },
+  trustHost: true,
   providers: [
     Credentials({
-      name: "credentials",
+      name: "Username or phone",
       credentials: {
-        email: { label: "Email", type: "email" },
+        identifier: { label: "Username or phone number", type: "text" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null;
+      async authorize(credentials, request) {
+        const identifier = typeof credentials?.identifier === "string" ? credentials.identifier : ""
+        const password = typeof credentials?.password === "string" ? credentials.password : ""
+        const ip = ipFromHeaders(request.headers)
+        const parsed = parseLoginIdentifier(identifier)
+        if (!parsed || !password) return null
+
+        const [user] = await db
+          .select()
+          .from(appUser)
+          .where(
+            parsed.kind === "phone"
+              ? eq(appUser.phone, parsed.phone)
+              : sql`lower(${appUser.username}) = ${parsed.username}`
+          )
+          .limit(1)
+
+        if (!user) {
+          await bcrypt.compare(password, DUMMY_HASH)
+          await audit(db, {
+            user: null,
+            action: "login_failed",
+            model: "user",
+            changes: { reason: "unknown_user", identifier: identifier.trim().slice(0, 64) },
+            ip,
+          })
+          return null
         }
 
-        try {
-          const user = await db
-            .select()
-            .from(users)
-            .where(eq(users.email, (credentials.email as string).toLowerCase()))
-            .limit(1);
+        const passwordOk = await bcrypt.compare(password, user.passwordHash)
+        const decision = decideLogin(user, passwordOk, new Date())
+        const who = { id: user.id, username: user.username }
 
-          if (user.length === 0) {
-            return null;
-          }
-
-          const foundUser = user[0];
-
-          // Check if user has a password (for email/password auth)
-          if (!foundUser.password) {
-            return null;
-          }
-
-          // Check if email is verified
-          if (!foundUser.emailVerified) {
-            return null;
-          }
-
-          // Verify password
-          const isValidPassword = await bcrypt.compare(
-            credentials.password as string,
-            foundUser.password
-          );
-
-          if (!isValidPassword) {
-            return null;
-          }
-
-          // Update last active
-          await db
-            .update(users)
-            .set({ lastActive: new Date() })
-            .where(eq(users.id, foundUser.id));
-
+        if (decision.outcome === "success") {
+          await db.transaction(async (tx) => {
+            await tx.update(appUser).set(decision.update).where(eq(appUser.id, user.id))
+            await audit(tx, { user: who, action: "login", model: "user", recordId: user.id, ip })
+          })
           return {
-            id: foundUser.id,
-            email: foundUser.email,
-            name: foundUser.name,
-            image: foundUser.image,
-          };
-        } catch (error) {
-          console.error("Error during authentication:", error);
-          return null;
+            id: user.id,
+            name: user.fullName,
+            email: user.email,
+            username: user.username,
+            role: user.role,
+            mustChangePassword: user.mustChangePassword,
+            siteId: null, // P2 adds user.site_id
+          }
         }
-      },
-    }),
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-      allowDangerousEmailAccountLinking: true,
-      authorization: {
-        params: {
-          prompt: "select_account",
-          access_type: "offline",
-          response_type: "code",
-        },
+
+        await db.transaction(async (tx) => {
+          if (decision.update) {
+            await tx.update(appUser).set(decision.update).where(eq(appUser.id, user.id))
+          }
+          await audit(tx, {
+            user: who,
+            action: "login_failed",
+            model: "user",
+            recordId: user.id,
+            changes: {
+              reason: decision.outcome,
+              ...(decision.outcome === "bad_password" && decision.nowLocked ? { locked: true } : {}),
+            },
+            ip,
+          })
+        })
+
+        if (decision.outcome === "locked" || (decision.outcome === "bad_password" && decision.nowLocked)) {
+          throw new AccountLocked()
+        }
+        return null
       },
     }),
   ],
-  adapter: DrizzleAdapter(db, {
-    usersTable: users,
-    accountsTable: accounts,
-    sessionsTable: sessions,
-    verificationTokensTable: verificationTokens,
-  }),
-  session: {
-    strategy: "jwt",
-  },
-  pages: {
-    signIn: "/login",
-    error: "/error",
-  },
   callbacks: {
-    async jwt({ token, account, user }) {
-      const t = token as Record<string, unknown> & { sub?: string; provider?: string };
-      if (account && user) {
-        t.provider = account.provider;
-        t.sub = user.id;
+    async jwt({ token, user, trigger }) {
+      if (user) {
+        token.sub = user.id
+        token.username = user.username
+        token.role = user.role
+        token.mustChangePassword = user.mustChangePassword ?? false
+        token.siteId = user.siteId ?? null
       }
-      if (!t.sub) return token;
-
-      try {
-        const profile = await db.query.userProfiles.findFirst({
-          where: eq(userProfiles.userId, t.sub),
-        });
-        t.role = profile?.role ?? "user";
-      } catch (error) {
-        console.error("JWT callback error:", error);
-      }
-
-      return token;
-    },
-    async session({ session, token }) {
-      if (session.user && token.sub) {
-        session.user.id = token.sub;
-        session.user.email = token.email as string;
-
-        try {
-          const profile = await db.query.userProfiles.findFirst({
-            where: eq(userProfiles.userId, token.sub),
-          });
-
-          session.user.hasProfile = !!profile;
-          const tok = token as Record<string, unknown>;
-          session.user.role = (tok.role as string) || profile?.role || "user";
-          session.user.profileCompleted = profile?.isCompleted || false;
-
-          if (profile) {
-            session.user.firstName = profile.firstName;
-            session.user.lastName = profile.lastName;
-            session.user.phoneNumber = profile.phoneNumber || undefined;
-            session.user.organization = profile.organization || undefined;
-          }
-        } catch (error) {
-          console.error("Session callback error:", error);
-          session.user.hasProfile = false;
-          session.user.role = "user";
-          session.user.profileCompleted = false;
+      // After a password change or profile edit: re-read from the database,
+      // never from data the browser sent.
+      if (trigger === "update" && token.sub) {
+        const [fresh] = await db
+          .select({
+            username: appUser.username,
+            fullName: appUser.fullName,
+            role: appUser.role,
+            mustChangePassword: appUser.mustChangePassword,
+          })
+          .from(appUser)
+          .where(eq(appUser.id, token.sub))
+          .limit(1)
+        if (fresh) {
+          token.username = fresh.username
+          token.name = fresh.fullName
+          token.role = fresh.role
+          token.mustChangePassword = fresh.mustChangePassword
         }
       }
-      return session;
+      return token
     },
-    async signIn() {
-      return true;
+    async session({ session, token }) {
+      session.user.id = token.sub ?? ""
+      session.user.username = typeof token.username === "string" ? token.username : ""
+      session.user.role = isAppRole(token.role) ? token.role : "viewer"
+      session.user.mustChangePassword = token.mustChangePassword === true
+      session.user.siteId = typeof token.siteId === "string" ? token.siteId : null
+      return session
     },
   },
-});
+})

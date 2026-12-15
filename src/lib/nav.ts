@@ -6,33 +6,9 @@
  * have `ready: false` and are hidden; flip it to true in the phase that builds them.
  */
 
-export const APP_ROLES = [
-  "sys_admin",
-  "county_officer",
-  "mrf_supervisor",
-  "data_clerk",
-  "coop_admin",
-  "viewer",
-] as const
-export type AppRole = (typeof APP_ROLES)[number]
+import { APP_ROLES, type AppRole } from "./auth/roles"
 
-export const ROLE_LABELS: Record<AppRole, string> = {
-  sys_admin: "System administrator",
-  county_officer: "County officer",
-  mrf_supervisor: "MRF supervisor",
-  data_clerk: "Data clerk",
-  coop_admin: "Cooperative admin",
-  viewer: "Viewer",
-}
-
-/**
- * P0 bridge: the template user table only has "admin" / "user".
- * P1 replaces it with the six roles above, and this mapping goes away.
- */
-export function toAppRole(role: string | null | undefined): AppRole {
-  if (role && (APP_ROLES as readonly string[]).includes(role)) return role as AppRole
-  return role === "admin" ? "sys_admin" : "viewer"
-}
+export { APP_ROLES, ROLE_LABELS, type AppRole } from "./auth/roles"
 
 /** Icon names; mapped to Phosphor icons in the client components. */
 export type NavIcon =
@@ -70,7 +46,7 @@ const ALL = APP_ROLES
 
 /** In order of importance; the mobile tab bar takes the first 4 for each role (§7.2). */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { key: "record", label: "Record", href: "/record", icon: "record", section: "Work", roles: ["data_clerk", "mrf_supervisor"], ready: false },
+  { key: "record", label: "Record", href: "/record", icon: "record", section: "Work", roles: ["data_clerk", "mrf_supervisor"], ready: true },
   { key: "today", label: "Today", href: "/today", icon: "today", section: "Work", roles: ["mrf_supervisor"], ready: false },
   { key: "dashboard", label: "Dashboard", href: "/dashboard", icon: "dashboard", section: "Insight", roles: ["mrf_supervisor", "coop_admin", "county_officer", "sys_admin", "viewer"], ready: true },
   { key: "trips", label: "Truck trips", href: "/trips", icon: "trips", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: false },
@@ -82,9 +58,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "reports", label: "Reports", href: "/reports", icon: "reports", section: "Insight", roles: ["county_officer", "viewer", "sys_admin"], ready: false },
   { key: "records", label: "All records", href: "/records", icon: "records", section: "Insight", roles: ["county_officer", "sys_admin"], ready: false },
   { key: "lists", label: "Lists", href: "/lists", icon: "lists", section: "Admin", roles: ["mrf_supervisor"], ready: false },
-  { key: "users", label: "Users", href: "/admin/users", icon: "users", section: "Admin", roles: ["sys_admin"], ready: false },
+  { key: "users", label: "Users", href: "/admin/users", icon: "users", section: "Admin", roles: ["sys_admin"], ready: true },
   { key: "reference", label: "Reference lists", href: "/admin/reference", icon: "reference", section: "Admin", roles: ["sys_admin"], ready: false },
-  { key: "audit", label: "Audit log", href: "/admin/audit", icon: "audit", section: "Admin", roles: ["sys_admin"], ready: false },
+  { key: "audit", label: "Audit log", href: "/admin/audit", icon: "audit", section: "Admin", roles: ["sys_admin"], ready: true },
 ]
 
 export const ACCOUNT_ITEM: NavItem = {

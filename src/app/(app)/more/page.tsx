@@ -1,15 +1,15 @@
 import Link from "next/link"
 import { CaretRightIcon } from "@phosphor-icons/react/ssr"
-import { auth } from "@/auth"
+import { requireUser } from "@/lib/auth/session"
 import { NavIcon } from "@/components/app-shell/nav-icon"
-import { ACCOUNT_ITEM, tabsForRole, toAppRole } from "@/lib/nav"
+import { ACCOUNT_ITEM, tabsForRole } from "@/lib/nav"
 
 export const metadata = { title: "More – Waste Records" }
 
 /** Mobile "More" tab: the role's places that did not fit in the tab bar, plus Account. */
 export default async function MorePage() {
-  const session = await auth()
-  const { overflow } = tabsForRole(toAppRole(session?.user?.role))
+  const user = await requireUser()
+  const { overflow } = tabsForRole(user.role)
   const items = [...overflow, ACCOUNT_ITEM]
 
   return (

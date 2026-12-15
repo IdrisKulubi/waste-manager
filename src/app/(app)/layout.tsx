@@ -1,36 +1,24 @@
-import { redirect } from "next/navigation"
-import { auth, signOut } from "@/auth"
 import { AppSidebar } from "@/components/app-shell/app-sidebar"
 import { BottomTabBar } from "@/components/app-shell/bottom-tab-bar"
 import { TopBar } from "@/components/app-shell/top-bar"
-import { ACCOUNT_ITEM, ROLE_LABELS, sidebarSections, tabsForRole, toAppRole } from "@/lib/nav"
+import { signOutAction } from "@/lib/actions/account"
+import { requireUser } from "@/lib/auth/session"
+import { ACCOUNT_ITEM, ROLE_LABELS, sidebarSections, tabsForRole } from "@/lib/nav"
 
 /**
  * Signed-in layout (DESIGN §7): sidebar on desktop, bottom tab bar on mobile,
- * translucent top bar on both. Every page under (app) requires a session.
+ * translucent top bar on both. Every page under (app) requires an active user;
+ * each page also checks its own role with requireRole().
  */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth()
-  if (!session?.user?.id) redirect("/login")
-
-  const role = toAppRole(session.user.role)
-  const name =
-    [session.user.firstName, session.user.lastName].filter(Boolean).join(" ") ||
-    session.user.name ||
-    session.user.email ||
-    "Signed in"
-  const { tabs } = tabsForRole(role)
-
-  async function signOutAction() {
-    "use server"
-    await signOut({ redirectTo: "/login" })
-  }
+  const user = await requireUser()
+  const { tabs } = tabsForRole(user.role)
 
   return (
     <div className="flex min-h-svh bg-background">
-      <AppSidebar sections={sidebarSections(role)} account={ACCOUNT_ITEM} />
+      <AppSidebar sections={sidebarSections(user.role)} account={ACCOUNT_ITEM} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar user={{ name, roleLabel: ROLE_LABELS[role] }} signOutAction={signOutAction} />
+        <TopBar user={{ name: user.fullName, roleLabel: ROLE_LABELS[user.role] }} signOutAction={signOutAction} />
         {/* Bottom padding keeps content clear of the mobile tab bar. */}
         <main
           id="main"

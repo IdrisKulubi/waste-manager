@@ -1,35 +1,42 @@
-"use client";
+import { LoginForm } from "./login-form"
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { AuthCard } from "@/components/auth/auth-card";
+export const metadata = { title: "Sign in – Waste Records" }
 
-function LoginPageContent() {
-  const searchParams = useSearchParams();
-  const defaultTab = searchParams.get("tab") === "signup" ? "signup" : "signin";
-  const requestedCallbackUrl = searchParams.get("callbackUrl");
-  const callbackUrl =
-    requestedCallbackUrl?.startsWith("/") && !requestedCallbackUrl.startsWith("//")
-      ? requestedCallbackUrl
-      : undefined;
-
-  return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-muted/40">
-      {/* Background Blobs */}
-      <div className="absolute top-0 -left-20 h-[600px] w-[600px] rounded-full bg-primary/10 blur-[120px]"></div>
-      <div className="absolute -right-20 bottom-0 h-[600px] w-[600px] rounded-full bg-primary/5 blur-[120px]"></div>
-
-      <div className="relative z-10 flex w-full justify-center p-4">
-        <AuthCard defaultTab={defaultTab} callbackUrl={callbackUrl} />
-      </div>
-    </div>
-  );
+function safeCallback(value: string | string[] | undefined): string | undefined {
+  const v = Array.isArray(value) ? value[0] : value
+  return v && v.startsWith("/") && !v.startsWith("//") ? v : undefined
 }
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const params = await searchParams
   return (
-    <Suspense>
-      <LoginPageContent />
-    </Suspense>
-  );
+    <main className="grid min-h-svh place-items-center bg-background px-4 py-10">
+      <div className="w-full max-w-sm space-y-8">
+        <header className="space-y-3 text-center">
+          <span
+            aria-hidden
+            className="mx-auto grid size-12 place-items-center rounded-xl bg-primary text-title-3 font-bold text-primary-foreground"
+          >
+            WR
+          </span>
+          <div>
+            <h1 className="text-title-1">Waste Records</h1>
+            <p className="text-callout text-muted-foreground">Taita Taveta County</p>
+          </div>
+        </header>
+
+        <section className="rounded-2xl border bg-card p-6 text-card-foreground shadow-sm">
+          <LoginForm callbackUrl={safeCallback(params.callbackUrl)} />
+        </section>
+
+        <p className="text-center text-footnote text-muted-foreground">
+          Forgot your password or need an account? Ask your system administrator.
+        </p>
+      </div>
+    </main>
+  )
 }

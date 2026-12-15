@@ -1,130 +1,115 @@
+import { sql } from "drizzle-orm"
 import {
-  pgTable,
-  serial,
-  varchar,
-  timestamp,
+  bigserial,
   boolean,
-  integer,
-  text,
-  pgEnum,
-  primaryKey,
   index,
-} from "drizzle-orm/pg-core";
-import { type AdapterAccount } from "next-auth/adapters";
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core"
 
-// Enums
-// Add more roles here as the app grows (e.g. collector, supervisor).
-export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
+/* ------------------------------------------------------------------ */
+/* Enums                                                               */
+/* ------------------------------------------------------------------ */
 
-export const users = pgTable(
-  "user",
+/** The six roles (requirements §3). Keep in step with APP_ROLES in src/lib/auth/roles.ts. */
+export const appRoleEnum = pgEnum("app_role", [
+  "sys_admin",
+  "county_officer",
+  "mrf_supervisor",
+  "data_clerk",
+  "coop_admin",
+  "viewer",
+])
+
+/** Audit actions (requirements §6.4, ADM-07). */
+export const auditActionEnum = pgEnum("audit_action", [
+  "create",
+  "update",
+  "delete",
+  "approve",
+  "login",
+  "login_failed",
+  "logout",
+  "password_change",
+  "password_reset",
+  "export",
+])
+
+/** Timestamps are always stored with time zone; shown in Africa/Nairobi. */
+const tstz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" })
+
+/* ------------------------------------------------------------------ */
+/* Users (ADM-01 … ADM-05, ADM-09)                                     */
+/* ------------------------------------------------------------------ */
+
+export const appUser = pgTable(
+  "app_user",
   {
-    id: text("id").primaryKey(),
-    name: text("name"),
-    email: text("email").notNull().unique(),
-    password: text("password"), // For email/password authentication
-    role: text("role").$type<"user" | "admin">().default("user"),
-    emailVerified: timestamp("emailVerified"),
-    image: text("image"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
-    lastActive: timestamp("last_active").defaultNow().notNull(),
-    isOnline: boolean("is_online").default(false),
-    profilePhoto: text("profile_photo"),
-    phoneNumber: text("phone_number"),
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Lower-case, 3–32 chars: letters, digits, dot, dash, underscore. */
+    username: text("username").notNull(),
+    fullName: text("full_name").notNull(),
+    /** E.164, e.g. +254712345678. Optional, unique when present. */
+    phone: text("phone"),
+    email: text("email"),
+    passwordHash: text("password_hash").notNull(),
+    role: appRoleEnum("role").notNull(),
+    // site_id (FK → site) is added in P2.
+    isActive: boolean("is_active").notNull().default(true),
+    mustChangePassword: boolean("must_change_password").notNull().default(true),
+    failedLoginCount: integer("failed_login_count").notNull().default(0),
+    lockedUntil: tstz("locked_until"),
+    lastLogin: tstz("last_login"),
+    passwordChangedAt: tstz("password_changed_at"),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    updatedAt: tstz("updated_at").notNull().defaultNow(),
+    createdById: uuid("created_by_id"),
+    updatedById: uuid("updated_by_id"),
   },
-  (table) => [
-    index("user_email_idx").on(table.email),
-    index("user_created_at_idx").on(table.createdAt),
-    index("user_last_active_idx").on(table.lastActive),
+  (t) => [
+    uniqueIndex("app_user_username_uq").on(sql`lower(${t.username})`),
+    uniqueIndex("app_user_phone_uq").on(t.phone),
+    uniqueIndex("app_user_email_uq").on(sql`lower(${t.email})`),
+    index("app_user_role_idx").on(t.role),
   ]
-);
+)
 
-// User Profiles table for extended user information
-export const userProfiles = pgTable(
-  "user_profiles",
+export type AppUserRow = typeof appUser.$inferSelect
+export type NewAppUserRow = typeof appUser.$inferInsert
+
+/* ------------------------------------------------------------------ */
+/* Audit log (ADM-07, ADM-08)                                          */
+/* ------------------------------------------------------------------ */
+
+export const auditLog = pgTable(
+  "audit_log",
   {
-    id: serial("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" })
-      .unique(),
-    firstName: varchar("first_name", { length: 100 }).notNull(),
-    lastName: varchar("last_name", { length: 100 }).notNull(),
-    email: varchar("email", { length: 255 }).notNull(),
-    role: userRoleEnum("role").default("user").notNull(),
-    profileImage: text("profile_image"),
-    phoneNumber: varchar("phone_number", { length: 20 }),
-    country: varchar("country", { length: 100 }),
-    organization: text("organization"),
-    bio: text("bio"),
-    isCompleted: boolean("is_completed").default(false),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    at: tstz("at").notNull().defaultNow(),
+    /** Null for failed logins with an unknown username, or system jobs. */
+    userId: uuid("user_id").references(() => appUser.id, { onDelete: "set null" }),
+    /** Snapshot, so the entry stays readable if the user is renamed. */
+    username: text("username"),
+    action: auditActionEnum("action").notNull(),
+    /** Record type, e.g. "user", "truck_trip". */
+    model: text("model").notNull(),
+    recordId: text("record_id"),
+    /** { before, after } for changes; { reason } for failed logins etc. */
+    changes: jsonb("changes").$type<Record<string, unknown>>(),
+    ipAddress: text("ip_address"),
   },
-  (table) => [
-    index("user_profiles_user_id_idx").on(table.userId),
-    index("user_profiles_email_idx").on(table.email),
-    index("user_profiles_role_idx").on(table.role),
+  (t) => [
+    index("audit_log_at_idx").on(t.at),
+    index("audit_log_user_idx").on(t.userId),
+    index("audit_log_model_record_idx").on(t.model, t.recordId),
+    index("audit_log_action_idx").on(t.action),
   ]
-);
+)
 
-export const accounts = pgTable(
-  "account",
-  {
-    userId: text("userId")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    type: text("type").$type<AdapterAccount["type"]>().notNull(),
-    provider: text("provider").notNull(),
-    providerAccountId: text("providerAccountId").notNull(),
-    refresh_token: text("refresh_token"),
-    access_token: text("access_token"),
-    expires_at: integer("expires_at"),
-    token_type: text("token_type"),
-    scope: text("scope"),
-    id_token: text("id_token"),
-    session_state: text("session_state"),
-  },
-  (account) => [
-    primaryKey({ columns: [account.provider, account.providerAccountId] }),
-  ]
-);
-
-export const sessions = pgTable("session", {
-  sessionToken: text("sessionToken").notNull().primaryKey(),
-  userId: text("userId")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  expires: timestamp("expires", { mode: "date" }).notNull(),
-});
-
-export const verificationTokens = pgTable(
-  "verificationToken",
-  {
-    identifier: text("identifier").notNull(),
-    token: text("token").notNull(),
-    expires: timestamp("expires", { mode: "date" }).notNull(),
-  },
-  (vt) => [primaryKey({ columns: [vt.identifier, vt.token] })]
-);
-
-// Email verification codes table for custom email verification
-// (used for both signup verification and password reset codes)
-export const emailVerificationCodes = pgTable(
-  "email_verification_codes",
-  {
-    id: serial("id").primaryKey(),
-    email: text("email").notNull(),
-    code: text("code").notNull(),
-    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
-    isUsed: boolean("is_used").default(false),
-    attempts: integer("attempts").default(0),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [
-    index("email_verification_codes_email_idx").on(table.email),
-    index("email_verification_codes_code_idx").on(table.code),
-    index("email_verification_codes_expires_at_idx").on(table.expiresAt),
-  ]
-);
+export type AuditLogRow = typeof auditLog.$inferSelect
