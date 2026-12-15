@@ -4,8 +4,6 @@ import { NextResponse, type NextRequest } from "next/server";
 // Public routes - accessible without authentication
 const publicRoutes = ["/", "/login", "/signup", "/forgot-password", "/error"];
 
-// Routes that require authentication
-const protectedRoutes = ["/dashboard", "/profile", "/admin"];
 
 export async function proxy(request: NextRequest) {
   const session = await auth();
@@ -25,17 +23,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Check if this is a protected route
-  const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
-
-  // If accessing a protected route without authentication, redirect to login with callback
-  if (isProtectedRoute && !isAuth) {
+  // Everything else requires a session (deny by default).
+  if (!isAuth) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Allow access to all other routes
   return NextResponse.next();
 }
 

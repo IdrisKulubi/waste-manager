@@ -10,7 +10,12 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx db/seed.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "email:dev": "email dev --dir src/components/emails --port 3001"
@@ -35,6 +40,7 @@
     "next": "16.4.6",
     "next-auth": "^5.0.0-beta.32",
     "next-themes": "^0.4.6",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-day-picker": "^10.0.2",
     "react-dom": "19.3.1",
@@ -49,9 +55,11 @@
   },
   "devDependencies": {
     "@next/env": "^16.4.6",
+    "@playwright/test": "^1.66.0",
     "@react-email/ui": "^6.11.20",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
@@ -61,6 +69,8 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "react-email": "^6.11.20",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

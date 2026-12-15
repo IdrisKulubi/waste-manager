@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design preview – Taita Taveta Digital Waste Tool</title>
+<style>
+:root {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 0.75rem;
+
+  --background: #F4F7F8; --foreground: #153743;
+  --card: #FFFFFF; --popover: #FFFFFF;
+  --primary: #146269; --primary-foreground: #FFFFFF; --primary-hover: #0F4C52;
+  --secondary: #E0EEF3; --secondary-foreground: #146269;
+  --muted: #E6EEF0; --muted-foreground: #4F6B79;
+  --accent: #F2FFC7; --accent-foreground: #153743;
+  --destructive: #C80F0F; --destructive-hover: #880000;
+  --border: #D5DDE2; --ring: #146269;
+  --success: #587C12; --success-bg: #F2FFC7;
+  --warning: #A85D0D; --warning-bg: #FFF7D6;
+  --info: #0072AB; --info-bg: #E0F6FE;
+  --ind-received: #146269; --ind-recovered: #587C12; --ind-sold: #0072AB; --ind-disposed: #5A7A8B; --ind-payments: #894AC9;
+  --c1: #94B91B; --c2: #DD7913; --c3: #0072AB; --c4: #146269; --c5: #5A7A8B; --c6: #894AC9; --c7: #153743;
+  --shadow-sm: 0 1px 2px rgb(21 55 67 / .06);
+  --shadow-md: 0 4px 12px rgb(21 55 67 / .08), 0 1px 3px rgb(21 55 67 / .06);
+  --shadow-lg: 0 12px 32px rgb(21 55 67 / .14), 0 2px 6px rgb(21 55 67 / .08);
+  color-scheme: light;
+}
+.dark {
+  --background: #0B1D24; --foreground: #E6EEF0;
+  --card: #132A33; --popover: #1B3640;
+  --primary: #4FB0B8; --primary-foreground: #0B1D24; --primary-hover: #6CC2C9;
+  --secondary: #1B3640; --secondary-foreground: #BCE3ED;
+  --muted: #1B3640; --muted-foreground: #AABDC8;
+  --accent: #2B3A10; --accent-foreground: #BAE23A;
+  --destructive: #F07272; --destructive-hover: #F59595;
+  --border: #2A4753; --ring: #BAE23A;
+  --success: #BAE23A; --success-bg: #22300B;
+  --warning: #FDC400; --warning-bg: #3A2C05;
+  --info: #84DCFC; --info-bg: #0B2C3D;
+  --ind-received: #4FB0B8; --ind-recovered: #BAE23A; --ind-sold: #84DCFC; --ind-disposed: #AABDC8; --ind-payments: #BC81F2;
+  --c1: #BAE23A; --c2: #FDC400; --c3: #84DCFC; --c4: #4FB0B8; --c5: #AABDC8; --c6: #BC81F2; --c7: #D5DDE2;
+  --shadow-sm: none; --shadow-md: none; --shadow-lg: 0 12px 32px rgb(0 0 0 / .5);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { font-family: var(--font-sans); font-optical-sizing: auto; -webkit-text-size-adjust: 100%; }
+body { background: var(--background); color: var(--foreground); font-size: 1rem; line-height: 1.5;
+  transition: background-color .2s ease-out, color .2s ease-out; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--muted-foreground); }
+
+/* type scale */
+.display  { font-size: 2.25rem;  line-height: 1.1;  font-weight: 700; letter-spacing: -0.022em; }
+.title-1  { font-size: 1.75rem;  line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.title-2  { font-size: 1.375rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; }
+.title-3  { font-size: 1.125rem; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+.body     { font-size: 1rem;     line-height: 1.5;  font-weight: 400; }
+.body-strong { font-size: 1rem;  line-height: 1.5;  font-weight: 600; }
+.callout  { font-size: .9375rem; line-height: 1.45; }
+.subhead  { font-size: .875rem;  line-height: 1.4;  font-weight: 500; letter-spacing: .005em; }
+.footnote { font-size: .8125rem; line-height: 1.4;  letter-spacing: .01em; }
+.caption  { font-size: .75rem;   line-height: 1.35; font-weight: 500; letter-spacing: .02em; }
+
+/* layout */
+.top { position: sticky; top: 0; z-index: 10;
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent); }
+.top-inner { max-width: 1200px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 9px; background: var(--primary); display: grid; place-items: center; color: var(--primary-foreground); }
+main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 96px; display: grid; gap: 48px; }
+section > h2 { margin-bottom: 4px; }
+section > p.lead { margin-bottom: 20px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.g4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.stack { display: grid; gap: 6px; }
+
+/* swatches */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sw { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+.sw .chip { height: 72px; display: flex; align-items: flex-end; padding: 8px 10px; font-weight: 600; font-size: .8125rem; }
+.sw .meta { padding: 8px 10px; }
+.sw .meta b { display: block; font-size: .8125rem; font-weight: 600; }
+.sw .meta span { font-size: .75rem; color: var(--muted-foreground); font-family: var(--font-mono); }
+
+/* type table */
+.type-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.type-row:last-child { border-bottom: 0; }
+
+/* buttons */
+.btn { font: inherit; font-size: .9375rem; font-weight: 600; height: 48px; padding: 0 20px; border-radius: 10px;
+  border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  transition: transform .1s ease-out, background-color .15s ease-out; }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible, .input:focus-visible, .seg button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.btn-outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+.btn-ghost { background: transparent; color: var(--foreground); }
+.btn-ghost:hover, .btn-outline:hover { background: var(--muted); }
+.btn-destructive { background: var(--destructive); color: #fff; }
+.dark .btn-destructive { color: #0B1D24; }
+.btn-destructive:hover { background: var(--destructive-hover); }
+.btn-link { background: none; color: var(--primary); padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
+.btn-block { width: 100%; justify-content: center; }
+.btn svg { width: 20px; height: 20px; }
+
+/* badges */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: .75rem;
+  font-weight: 600; letter-spacing: .04em; text-transform: uppercase; line-height: 1.5; }
+.b-est { background: var(--warning-bg); color: var(--warning); }
+.b-ok { background: var(--success-bg); color: var(--success); }
+.b-info { background: var(--info-bg); color: var(--info); }
+.b-del { border: 1px solid var(--destructive); color: var(--destructive); }
+.b-muted { background: var(--muted); color: var(--muted-foreground); }
+.b-sec { background: var(--secondary); color: var(--secondary-foreground); }
+
+/* forms */
+label.lbl { font-size: .875rem; font-weight: 500; }
+.input { font: inherit; font-size: 1rem; height: 48px; width: 100%; border: 1px solid var(--border); border-radius: 10px;
+  padding: 0 14px; background: var(--card); color: var(--foreground); }
+.input-wrap { position: relative; }
+.input-wrap .suffix, .input-wrap .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted-foreground); font-size: .9375rem; }
+.input-wrap .suffix { right: 14px; } .input-wrap .prefix { left: 14px; }
+.input.weight { text-align: right; padding-right: 44px; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.input.money { padding-left: 52px; font-variant-numeric: tabular-nums; }
+.input.err { border-color: var(--destructive); }
+.help { font-size: .8125rem; color: var(--muted-foreground); }
+.errtxt { font-size: .8125rem; color: var(--destructive); display: flex; gap: 6px; align-items: center; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--muted); padding: 4px; border-radius: 12px; gap: 4px; }
+.seg button { font: inherit; font-size: .9375rem; font-weight: 600; height: 44px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--muted-foreground); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color .15s, color .15s; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-sm); }
+.seg button[aria-pressed="true"].est { background: var(--warning-bg); color: var(--warning); }
+
+/* alerts */
+.alert { border-radius: 12px; padding: 14px 16px; display: grid; grid-template-columns: 22px 1fr; gap: 10px; border: 1px solid transparent; }
+.alert svg { width: 22px; height: 22px; }
+.a-warn { background: var(--warning-bg); color: var(--foreground); border-color: color-mix(in oklab, var(--warning) 30%, transparent); }
+.a-warn svg { color: var(--warning); }
+.a-err { background: color-mix(in oklab, var(--destructive) 10%, var(--card)); border-color: color-mix(in oklab, var(--destructive) 35%, transparent); }
+.a-err svg { color: var(--destructive); }
+.a-info { background: var(--info-bg); } .a-info svg { color: var(--info); }
+.a-ok { background: var(--success-bg); } .a-ok svg { color: var(--success); }
+
+/* KPI */
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: var(--shadow-sm); display: grid; gap: 4px; }
+.kpi .lab { display: flex; justify-content: space-between; align-items: center; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.unit { font-size: 1.125rem; font-weight: 500; color: var(--muted-foreground); margin-left: 4px; letter-spacing: 0; }
+.up { color: var(--success); }
+
+/* chart */
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 90px 1fr 70px; gap: 10px; align-items: center; font-size: .875rem; }
+.bar-track { height: 22px; background: var(--muted); border-radius: 6px; overflow: hidden; display: flex; }
+.bar { height: 100%; }
+.hatch { background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / .55) 0 3px, transparent 3px 7px); }
+.dark .hatch { background-image: repeating-linear-gradient(135deg, rgb(11 29 36 / .55) 0 3px, transparent 3px 7px); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .75rem; color: var(--muted-foreground); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* table */
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+th { background: var(--muted); text-align: left; font-size: .875rem; font-weight: 500; padding: 10px 14px; color: var(--muted-foreground); }
+td { padding: 12px 14px; border-top: 1px solid var(--border); }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+tr.total td { background: var(--muted); font-weight: 600; }
+.tbl { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+
+/* phone */
+.phones { display: flex; flex-wrap: wrap; gap: 32px; }
+.phone { width: 360px; height: 720px; border-radius: 40px; border: 10px solid #0d1418; background: var(--background);
+  overflow: hidden; position: relative; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
+.p-top { padding: 14px 16px 12px; display: flex; align-items: center; gap: 10px;
+  background: color-mix(in oklab, var(--card) 78%, transparent); backdrop-filter: blur(16px);
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent); }
+.p-body { flex: 1; overflow: auto; padding: 16px; display: grid; gap: 20px; align-content: start; }
+.p-save { padding: 12px 16px; background: color-mix(in oklab, var(--card) 85%, transparent); backdrop-filter: blur(16px);
+  border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); }
+.tabbar { display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 14px;
+  background: color-mix(in oklab, var(--card) 85%, transparent); backdrop-filter: blur(16px);
+  border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); }
+.tab { display: grid; justify-items: center; gap: 2px; font-size: .6875rem; font-weight: 500; color: var(--muted-foreground); }
+.tab svg { width: 24px; height: 24px; }
+.tab.on { color: var(--primary); }
+.hub { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hub a { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; min-height: 104px;
+  display: grid; align-content: space-between; color: var(--foreground); text-decoration: none; font-weight: 600; font-size: .9375rem; }
+.hub a svg { width: 32px; height: 32px; color: var(--primary); }
+.rowcard { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+.toast { position: absolute; left: 12px; right: 12px; bottom: 82px; background: var(--popover); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow-lg); padding: 12px 14px; display: flex; gap: 10px; align-items: center; font-size: .9375rem; }
+.toast svg { width: 22px; height: 22px; color: var(--success); flex: none; }
+
+.toggle { margin-left: auto; display: flex; gap: 4px; background: var(--muted); padding: 4px; border-radius: 10px; }
+.toggle button { font: inherit; font-size: .875rem; font-weight: 500; border: 0; background: transparent; color: var(--muted-foreground);
+  padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+.toggle button.on { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-sm); }
+.note { font-size: .8125rem; color: var(--muted-foreground); }
+hr { border: 0; border-top: 1px solid var(--border); margin: 8px 0; }
+@media (max-width: 640px) { main { padding: 20px 16px 80px; } .type-row { grid-template-columns: 1fr; gap: 4px; } .phone { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Simplified Phosphor-style icons for the preview only -->
+    <symbol id="i-truck" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M176 80h42.6a8 8 0 0 1 7.4 5L240 120v64a8 8 0 0 1-8 8h-16M16 144h160M176 80V64a8 8 0 0 0-8-8H24a8 8 0 0 0-8 8v120a8 8 0 0 0 8 8h16m56 0h64m16-72h64"/><circle cx="68" cy="192" r="24" fill="none" stroke="currentColor" stroke-width="16"/><circle cx="188" cy="192" r="24" fill="none" stroke="currentColor" stroke-width="16"/></symbol>
+    <symbol id="i-in" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M128 40v104m-40-40 40 40 40-40M40 152v48a8 8 0 0 0 8 8h160a8 8 0 0 0 8-8v-48"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M40 200h40l64 16 72-32a20 20 0 0 0-16-36l-56 20H104M40 152h32l40 16h32a16 16 0 0 1 0 32M40 136v80M168 40v64m-24-24 24 24 24-24"/></symbol>
+    <symbol id="i-funnel" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M64 128h128M24 80h208M104 176h48"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M80 104h96m-96 40h96M32 208V56a8 8 0 0 1 8-8h176a8 8 0 0 1 8 8v152l-32-16-32 16-32-16-32 16-32-16Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M216 56H40m64 48v64m48-64v64M200 56v152a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8V56m112 0V40a16 16 0 0 0-16-16h-48a16 16 0 0 0-16 16v16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" d="M40 128h176M128 40v176"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M224 208H32V48m64 160v-72h48v72m16 0V88h48v120M48 208v-40h48"/></symbol>
+    <symbol id="i-list" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" d="M88 64h128M88 128h128M88 192h128"/><circle cx="44" cy="64" r="12" fill="currentColor"/><circle cx="44" cy="128" r="12" fill="currentColor"/><circle cx="44" cy="192" r="12" fill="currentColor"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 256 256"><circle cx="64" cy="128" r="14" fill="currentColor"/><circle cx="128" cy="128" r="14" fill="currentColor"/><circle cx="192" cy="128" r="14" fill="currentColor"/></symbol>
+    <symbol id="i-back" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" d="m160 208-80-80 80-80"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" d="m96 48 80 80-80 80"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M128 104v40M114 40 26 192a16 16 0 0 0 14 24h176a16 16 0 0 0 14-24L142 40a16 16 0 0 0-28 0Z"/><circle cx="128" cy="180" r="12" fill="currentColor"/></symbol>
+    <symbol id="i-x" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96" fill="none" stroke="currentColor" stroke-width="16"/><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" d="m160 96-64 64m0-64 64 64"/></symbol>
+    <symbol id="i-info" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96" fill="none" stroke="currentColor" stroke-width="16"/><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" d="M120 120h8v56h8"/><circle cx="126" cy="84" r="12" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96" fill="none" stroke="currentColor" stroke-width="16"/><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="m88 136 24 24 56-56"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M128 40v176m-40 0h80M56 88l144-32M24 168l32-80 32 80a32 32 0 0 1-64 0Zm144-32 32-80 32 80a32 32 0 0 1-64 0Z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M128 40v128m-48-48 48 48 48-48M40 208h176"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="logo-mark"><svg width="20" height="20"><use href="#i-truck"/></svg></div>
+    <div>
+      <div class="title-3">Waste Records</div>
+      <div class="footnote muted">Design preview · not the live app</div>
+    </div>
+    <div class="toggle" role="group" aria-label="Theme">
+      <button id="t-light" class="on" onclick="setTheme('light')">Light</button>
+      <button id="t-dark" onclick="setTheme('dark')">Dark</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section>
+    <h1 class="title-1">Design preview</h1>
+    <p class="body muted" style="max-width:640px;margin-top:8px">The colors, fonts and components from <span class="mono">DESIGN.md</span>, shown before they go into the app. Switch Light and Dark at the top right. The font is your device's own system font, so it looks a bit different on Windows, Android and iPhone — that's intended.</p>
+  </section>
+
+  <!-- COLORS -->
+  <section>
+    <h2 class="title-2">1. GIZ source colors</h2>
+    <p class="lead footnote muted">Taken from giz.de. Components never use these directly — they use the semantic colors below.</p>
+    <div class="swatches" id="src"></div>
+  </section>
+
+  <section>
+    <h2 class="title-2">2. Semantic colors (what the app uses)</h2>
+    <p class="lead footnote muted">These change between Light and Dark.</p>
+    <div class="swatches" id="sem"></div>
+  </section>
+
+  <section>
+    <h2 class="title-2">3. Indicator and material colors</h2>
+    <p class="lead footnote muted">Fixed meaning in every dashboard, chart and report.</p>
+    <div class="grid g2">
+      <div class="card stack" style="gap:12px">
+        <div class="title-3">Indicators</div>
+        <div class="legend" style="font-size:.9375rem;color:var(--foreground);display:grid;gap:10px">
+          <span><i style="background:var(--ind-received)"></i>Received at MRF</span>
+          <span><i style="background:var(--ind-recovered)"></i>Recovered</span>
+          <span><i style="background:var(--ind-sold)"></i>Sold / revenue</span>
+          <span><i style="background:var(--ind-disposed)"></i>Disposed / residual</span>
+          <span><i style="background:var(--ind-payments)"></i>Payments to members</span>
+        </div>
+      </div>
+      <div class="card stack" style="gap:12px">
+        <div class="title-3">Material groups</div>
+        <div class="legend" style="font-size:.9375rem;color:var(--foreground);display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <span><i style="background:var(--c1)"></i>Organic</span>
+          <span><i style="background:var(--c2)"></i>Paper</span>
+          <span><i style="background:var(--c3)"></i>Plastics</span>
+          <span><i style="background:var(--c4)"></i>Glass</span>
+          <span><i style="background:var(--c5)"></i>Metals</span>
+          <span><i style="background:var(--c6)"></i>Other</span>
+          <span><i style="background:var(--c7)"></i>Residual</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TYPE -->
+  <section>
+    <h2 class="title-2">4. Typography</h2>
+    <p class="lead footnote muted">System font. Your device shows: <b id="fontname">…</b>. Numbers use tabular figures so columns line up.</p>
+    <div class="card" style="padding:8px 24px">
+      <div class="type-row"><span class="caption muted">Display · 36/700</span><span class="display num">12.35<span class="unit">t</span></span></div>
+      <div class="type-row"><span class="caption muted">Title 1 · 28/700</span><span class="title-1">County dashboard</span></div>
+      <div class="type-row"><span class="caption muted">Title 2 · 22/600</span><span class="title-2">Truck trips this week</span></div>
+      <div class="type-row"><span class="caption muted">Title 3 · 18/600</span><span class="title-3">Recovered by material</span></div>
+      <div class="type-row"><span class="caption muted">Body · 16/400</span><span class="body">Record each truck load that arrives at the MRF, with its weight and whether it was weighed or estimated.</span></div>
+      <div class="type-row"><span class="caption muted">Body strong · 16/600</span><span class="body-strong">Total for the week: 48,250 kg</span></div>
+      <div class="type-row"><span class="caption muted">Callout · 15/400</span><span class="callout">KBZ 123A · Voi → MRF · 14:05</span></div>
+      <div class="type-row"><span class="caption muted">Subhead · 14/500</span><span class="subhead">Weight (kg)</span></div>
+      <div class="type-row"><span class="caption muted">Footnote · 13/400</span><span class="footnote muted">Data from 01/01/2027 to 31/01/2027 · 14% estimated</span></div>
+      <div class="type-row"><span class="caption muted">Caption · 12/500</span><span class="caption muted">JAN · FEB · MAR</span></div>
+      <div class="type-row"><span class="caption muted">Mono · codes only</span><span class="mono">TTC-0042 · RCPT-2027-0113</span></div>
+      <div class="type-row"><span class="caption muted">Tabular numbers</span>
+        <span class="num callout" style="display:grid;justify-items:end;width:max-content">
+          <span>1,111.10 kg</span><span>48,250.00 kg</span><span>7.50 kg</span><span>KES 1,250.00</span>
+        </span></div>
+    </div>
+  </section>
+
+  <!-- BUTTONS / BADGES -->
+  <section>
+    <h2 class="title-2">5. Buttons and badges</h2>
+    <p class="lead footnote muted">48 px tall on phones. Press one to feel the press response. Use Tab to see the focus ring.</p>
+    <div class="card stack" style="gap:20px">
+      <div class="row">
+        <button class="btn btn-primary"><svg><use href="#i-plus"/></svg>Record sale</button>
+        <button class="btn btn-secondary"><svg><use href="#i-plus"/></svg>Add material</button>
+        <button class="btn btn-outline"><svg><use href="#i-down"/></svg>Export to Excel</button>
+        <button class="btn btn-ghost">Cancel</button>
+        <button class="btn btn-destructive"><svg><use href="#i-trash"/></svg>Delete trip</button>
+        <button class="btn btn-link">View all trips</button>
+      </div>
+      <hr>
+      <div class="row">
+        <span class="badge b-est">Est.</span>
+        <span class="badge b-ok">Weighed</span>
+        <span class="badge b-ok">Approved</span>
+        <span class="badge b-ok">Paid</span>
+        <span class="badge b-est">Pending</span>
+        <span class="badge b-info">Route B</span>
+        <span class="badge b-sec">Route A</span>
+        <span class="badge b-muted">Inactive</span>
+        <span class="badge b-del">Deleted</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMS & ALERTS -->
+  <section>
+    <h2 class="title-2">6. Form fields and messages</h2>
+    <p class="lead footnote muted">Labels above fields. Weighed/estimated has no default — try it.</p>
+    <div class="grid g2">
+      <div class="card stack" style="gap:20px;max-width:560px">
+        <div class="stack"><label class="lbl" for="v">Vehicle</label>
+          <input id="v" class="input" value="KBZ 123A – County truck"></div>
+        <div class="stack"><label class="lbl" for="w">Weight</label>
+          <div class="input-wrap"><input id="w" class="input weight" inputmode="decimal" value="4,250"><span class="suffix">kg</span></div>
+          <span class="help">Weight of the whole load.</span></div>
+        <div class="stack"><span class="lbl">Weighed or estimated?</span>
+          <div class="seg" role="group" aria-label="Weight method">
+            <button aria-pressed="false" onclick="seg(this)"><svg width="18" height="18"><use href="#i-scale"/></svg>Weighed</button>
+            <button aria-pressed="false" class="est" onclick="seg(this)">Estimated</button>
+          </div></div>
+        <div class="stack"><label class="lbl" for="p">Price per kg</label>
+          <div class="input-wrap"><span class="prefix">KES</span><input id="p" class="input money" inputmode="decimal" value="25.00"></div></div>
+        <div class="stack"><label class="lbl" for="d">Date</label>
+          <input id="d" class="input err" value="20/01/2027">
+          <span class="errtxt"><svg width="16" height="16"><use href="#i-x"/></svg>The date can't be in the future.</span></div>
+      </div>
+      <div class="stack" style="gap:12px;align-content:start">
+        <div class="alert a-warn"><svg><use href="#i-warn"/></svg>
+          <div class="stack"><b class="body-strong">This may be a duplicate</b>
+          <span class="callout">A trip for KBZ 123A to the MRF was saved at 10:05 today. Is this a different trip?</span>
+          <div class="row" style="margin-top:6px"><button class="btn btn-outline" style="height:40px">Check entry</button><button class="btn btn-ghost" style="height:40px">Save anyway</button></div></div></div>
+        <div class="alert a-err"><svg><use href="#i-x"/></svg>
+          <div class="stack"><b class="body-strong">Couldn't load the trips</b><span class="callout">Check your internet connection and try again.</span></div></div>
+        <div class="alert a-info"><svg><use href="#i-info"/></svg>
+          <div class="stack"><b class="body-strong">Tip</b><span class="callout">Route B is for dry recyclables brought from Chakaleri or Riata.</span></div></div>
+        <div class="alert a-ok"><svg><use href="#i-check"/></svg>
+          <div class="stack"><b class="body-strong">Day approved</b><span class="callout">12/01/2027 at MRF is locked. Changes now need a reason.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section>
+    <h2 class="title-2">7. Dashboard pieces</h2>
+    <p class="lead footnote muted">Sample numbers only — not real data.</p>
+    <div class="grid g4">
+      <div class="kpi"><div class="lab"><span class="subhead muted">Received at MRF</span><span class="dot" style="background:var(--ind-received)"></span></div>
+        <div class="display num">32.10<span class="unit">t</span></div><div class="footnote up">▲ 6.4% vs last month</div><div class="footnote muted">9% estimated</div></div>
+      <div class="kpi"><div class="lab"><span class="subhead muted">Recovered</span><span class="dot" style="background:var(--ind-recovered)"></span></div>
+        <div class="display num">12.35<span class="unit">t</span></div><div class="footnote up">▲ 8.2% vs last month</div><div class="footnote" style="color:var(--warning)">14% estimated</div></div>
+      <div class="kpi"><div class="lab"><span class="subhead muted">Sales revenue</span><span class="dot" style="background:var(--ind-sold)"></span></div>
+        <div class="display num"><span class="unit" style="margin:0 4px 0 0">KES</span>184,500</div><div class="footnote muted">▼ 2.1% vs last month</div><div class="footnote muted">All weighed</div></div>
+      <div class="kpi"><div class="lab"><span class="subhead muted">Recovery rate</span><span class="dot" style="background:var(--ind-recovered)"></span></div>
+        <div class="display num">38.4<span class="unit">%</span></div><div class="footnote up">▲ 1.3 pts</div><div class="footnote muted">Recovered ÷ received</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card stack" style="gap:16px">
+        <div class="title-3">Recovered by material</div>
+        <div class="bars" id="bars"></div>
+        <div class="legend"><span><i style="background:var(--muted-foreground)"></i>Weighed</span><span><i class="hatch" style="background-color:var(--muted-foreground)"></i>Estimated</span></div>
+        <div class="footnote muted">Data from 01/01/2027 to 31/01/2027 · 14% estimated</div>
+      </div>
+      <div class="stack" style="gap:16px;align-content:start">
+        <div class="tbl"><table>
+          <thead><tr><th>Site</th><th class="r">Received</th><th class="r">Recovered</th><th class="r">Disposed</th></tr></thead>
+          <tbody>
+            <tr><td>MRF</td><td class="r">32.10 t</td><td class="r">12.35 t</td><td class="r">–</td></tr>
+            <tr><td>Chakaleri</td><td class="r">–</td><td class="r">1.20 t</td><td class="r">44.80 t <span class="badge b-est">Est.</span></td></tr>
+            <tr><td>Riata</td><td class="r">–</td><td class="r">0.85 t</td><td class="r">18.05 t</td></tr>
+            <tr class="total"><td>Total</td><td class="r">32.10 t</td><td class="r">14.40 t</td><td class="r">62.85 t</td></tr>
+          </tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHONES -->
+  <section>
+    <h2 class="title-2">8. On a phone (360 px)</h2>
+    <p class="lead footnote muted">The clerk's Record screen, a truck-trip form, and a list as row cards. Bars at the top and bottom are see-through: content scrolls under them.</p>
+    <div class="phones">
+      <div class="phone">
+        <div class="p-top"><span class="title-2" style="flex:1">Record</span><span class="badge b-sec">MRF</span></div>
+        <div class="p-body">
+          <p class="footnote muted">What do you want to record?</p>
+          <div class="hub">
+            <a href="#"><svg><use href="#i-truck"/></svg>Truck trip</a>
+            <a href="#"><svg><use href="#i-in"/></svg>MRF intake</a>
+            <a href="#"><svg><use href="#i-hand"/></svg>Member delivery</a>
+            <a href="#"><svg><use href="#i-funnel"/></svg>Sorting</a>
+            <a href="#"><svg><use href="#i-receipt"/></svg>Sale</a>
+            <a href="#"><svg><use href="#i-trash"/></svg>Disposal</a>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><svg><use href="#i-plus"/></svg>Record</div>
+          <div class="tab"><svg><use href="#i-truck"/></svg>Trips</div>
+          <div class="tab"><svg><use href="#i-in"/></svg>Intake</div>
+          <div class="tab"><svg><use href="#i-funnel"/></svg>Sorting</div>
+          <div class="tab"><svg><use href="#i-dots"/></svg>More</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="p-top"><svg width="22" height="22" style="color:var(--primary)"><use href="#i-back"/></svg><span class="title-3" style="flex:1">New truck trip</span></div>
+        <div class="p-body">
+          <div class="stack"><label class="lbl">Date and time</label><input class="input" value="15/12/2026  14:05"></div>
+          <div class="stack"><label class="lbl">Vehicle</label><input class="input" value="KBZ 123A – County truck"></div>
+          <div class="stack"><label class="lbl">From (sub-county)</label><input class="input" value="Voi"></div>
+          <div class="stack"><label class="lbl">Weight</label><div class="input-wrap"><input class="input weight" value="4,250"><span class="suffix">kg</span></div></div>
+          <div class="stack"><span class="lbl">Weighed or estimated?</span>
+            <div class="seg"><button aria-pressed="false" onclick="seg(this)">Weighed</button><button aria-pressed="true" class="est" onclick="seg(this)">Estimated</button></div></div>
+        </div>
+        <div class="p-save"><button class="btn btn-primary btn-block">Save truck trip</button></div>
+      </div>
+
+      <div class="phone">
+        <div class="p-top"><span class="title-2" style="flex:1">Truck trips</span><button class="btn btn-ghost" style="height:40px;padding:0 8px"><svg><use href="#i-down"/></svg></button></div>
+        <div class="p-body" style="gap:10px">
+          <div class="row" style="gap:8px"><span class="badge b-sec" style="text-transform:none;letter-spacing:0;font-size:.8125rem;padding:6px 12px;border-radius:99px">This week ✓</span><span class="badge b-muted" style="text-transform:none;letter-spacing:0;font-size:.8125rem;padding:6px 12px;border-radius:99px">All vehicles</span></div>
+          <div class="footnote muted">6 trips · 21,400 kg</div>
+          <div class="rowcard"><span class="body-strong num">15/12 · 4,250 kg <span class="badge b-est">Est.</span></span><svg width="18" height="18" class="muted" style="grid-row:span 2"><use href="#i-chev"/></svg><span class="footnote muted">KBZ 123A · Voi → MRF · Mixed</span></div>
+          <div class="rowcard"><span class="body-strong num">15/12 · 3,980 kg</span><svg width="18" height="18" class="muted" style="grid-row:span 2"><use href="#i-chev"/></svg><span class="footnote muted">KCA 902T · Mwatate → MRF · Mixed</span></div>
+          <div class="rowcard"><span class="body-strong num">14/12 · 2,100 kg</span><svg width="18" height="18" class="muted" style="grid-row:span 2"><use href="#i-chev"/></svg><span class="footnote muted">KBZ 123A · Voi → Chakaleri · Residual</span></div>
+          <div class="rowcard"><span class="body-strong num">14/12 · 5,600 kg <span class="badge b-est">Est.</span></span><svg width="18" height="18" class="muted" style="grid-row:span 2"><use href="#i-chev"/></svg><span class="footnote muted">KDD 447M · Taveta → Riata · Mixed</span></div>
+        </div>
+        <div class="toast"><svg><use href="#i-check"/></svg><span style="flex:1">Truck trip saved</span><button class="btn btn-link" style="height:auto">Add another</button></div>
+        <div class="tabbar">
+          <div class="tab"><svg><use href="#i-plus"/></svg>Record</div>
+          <div class="tab on"><svg><use href="#i-truck"/></svg>Trips</div>
+          <div class="tab"><svg><use href="#i-in"/></svg>Intake</div>
+          <div class="tab"><svg><use href="#i-funnel"/></svg>Sorting</div>
+          <div class="tab"><svg><use href="#i-dots"/></svg>More</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="footnote muted">Icons here are simplified stand-ins; the app uses Phosphor icons. Logos are placeholders until IACL provides the County and GIZ files.</p>
+</main>
+
+<script>
+const src = [
+  ["GIZ Petrol","#146269","Primary"],["Petrol Light","#E0EEF3","Selected / tint"],["Petrol Lighter","#BCE3ED","Hover tint"],
+  ["GIZ Green","#BAE23A","Accent"],["Green Dark","#94B91B","Organic"],["Green Darker","#587C12","Success text"],["Green Lighter","#F2FFC7","Success bg"],
+  ["Grey Darker","#153743","Ink (text)"],["Grey Dark","#5A7A8B","Metals / icons"],["Grey","#AABDC8","Disabled"],["Grey Light","#D5DDE2","Borders"],["Grey Lighter","#E6EEF0","Fills"],
+  ["GIZ Yellow","#FDC400","Warning fill"],["Yellow Dark","#DD7913","Estimated / paper"],["Yellow Darker","#A85D0D","Warning text"],["Yellow Lighter","#FFF7D6","Warning bg"],
+  ["Blue Darker","#0072AB","Info / plastics"],["Blue Lighter","#E0F6FE","Info bg"],["Violet Dark","#894AC9","Other / payments"],
+  ["GIZ Red","#C80F0F","Errors only"],["Red Dark","#880000","Destructive hover"],["Red Light","#F1C2C2","Error bg"]
+];
+const sem = [
+  ["background","Page"],["card","Surfaces"],["foreground","Text"],["muted","Subtle fill"],["muted-foreground","Secondary text"],
+  ["border","Borders"],["primary","Main action"],["secondary","Second action"],["accent","Highlight"],["ring","Focus ring"],
+  ["destructive","Delete / error"],["success","Success"],["success-bg","Success bg"],["warning","Warning / est."],["warning-bg","Warning bg"],["info","Info"],["info-bg","Info bg"]
+];
+function lum(hex){const c=hex.match(/\w\w/g).map(h=>{let v=parseInt(h,16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2];}
+function textOn(hex){return lum(hex)>.35?"#153743":"#FFFFFF";}
+function cr(a,b){const x=lum(a),y=lum(b);return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1);}
+document.getElementById("src").innerHTML = src.map(([n,h,u])=>`<div class="sw"><div class="chip" style="background:${h};color:${textOn(h)}">${u}</div><div class="meta"><b>${n}</b><span>${h}</span></div></div>`).join("");
+function drawSem(){
+  const cs=getComputedStyle(document.documentElement.classList.contains("dark")?document.documentElement:document.documentElement);
+  const bg=cs.getPropertyValue("--card").trim(), page=cs.getPropertyValue("--background").trim();
+  document.getElementById("sem").innerHTML = sem.map(([t,u])=>{const h=cs.getPropertyValue("--"+t).trim();
+    const isText=/foreground|primary$|destructive|success$|warning$|info$|ring/.test(t);
+    const ratio=isText?` · ${cr(h,t==="foreground"||t==="muted-foreground"?page:bg)}:1`:"";
+    return `<div class="sw"><div class="chip" style="background:${h};color:${textOn(h)}">${u}</div><div class="meta"><b>${t}</b><span>${h}${ratio}</span></div></div>`}).join("");
+}
+const mats=[["Organic","--c1",5.2,.18],["Paper","--c2",2.4,.3],["Plastics","--c3",2.1,.1],["Glass","--c4",.9,0],["Metals","--c5",1.1,.2],["Other","--c6",.65,.5]];
+document.getElementById("bars").innerHTML = mats.map(([n,v,t,e])=>{const w=t/5.2*100;
+  return `<div class="bar-row"><span>${n}</span><div class="bar-track"><div class="bar" style="width:${w*(1-e)}%;background:var(${v})"></div><div class="bar hatch" style="width:${w*e}%;background-color:var(${v})"></div></div><span class="num" style="text-align:right">${t.toFixed(2)} t</span></div>`}).join("");
+function seg(b){[...b.parentElement.children].forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");}
+function setTheme(t){document.documentElement.classList.toggle("dark",t==="dark");
+  document.getElementById("t-light").classList.toggle("on",t!=="dark");document.getElementById("t-dark").classList.toggle("on",t==="dark");drawSem();}
+const ua=navigator.userAgent;
+document.getElementById("fontname").textContent=/iPhone|iPad|Mac/.test(ua)?"San Francisco":/Android/.test(ua)?"Roboto":/Windows/.test(ua)?"Segoe UI":"your system font";
+drawSem();
+</script>
+</body>
+</html>

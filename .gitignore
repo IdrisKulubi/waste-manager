@@ -38,3 +38,10 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+requirements.md
+progress.md
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
