@@ -245,7 +245,7 @@ describe("CSV export (RPT-02)", () => {
 /**
  * DQ-04 guard: Drizzle has no default scopes, so every read of an operational table
  * must say how it handles soft-deleted rows. Any `.from(truckTrip)` in a query module
- * must sit in a statement that uses notDeleted / recordScope / tripWhere.
+ * must sit in a statement that uses notDeleted / recordScope / a *Where() helper.
  */
 describe("soft-deleted rows are excluded on every query path", () => {
   const files: string[] = []
@@ -258,18 +258,18 @@ describe("soft-deleted rows are excluded on every query path", () => {
   }
   walk(join(__dirname, "../../src"))
 
-  it("finds the truck-trip queries", () => {
-    expect(files.some((f) => f.includes("trips"))).toBe(true)
+  it("finds the record queries", () => {
+    for (const dir of ["trips", "intake", "disposal"]) expect(files.some((f) => f.includes(dir)), dir).toBe(true)
   })
 
   for (const file of files) {
     const src = readFileSync(file, "utf8")
     // Writes by id (update/insert) are fine; check selects.
-    const statements = src.split(/\n\s*\n/).filter((s) => /\.from\(truckTrip\)/.test(s))
+    const statements = src.split(/\n\s*\n/).filter((s) => /\.from\((truckTrip|intakeLoad|disposal)\)/.test(s))
     if (statements.length === 0) continue
     it(file.replace(/.*src[\\/]/, "src/"), () => {
       for (const s of statements) {
-        expect(/notDeleted|recordScope|tripWhere/.test(s), s.slice(0, 200)).toBe(true)
+        expect(/notDeleted|recordScope|tripWhere|intakeWhere|disposalWhere/.test(s), s.slice(0, 200)).toBe(true)
       }
     })
   }

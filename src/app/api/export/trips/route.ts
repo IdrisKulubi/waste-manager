@@ -1,8 +1,6 @@
-import db from "@/db/drizzle"
-import { audit } from "@/lib/audit"
 import { rolesForPath } from "@/lib/auth/roles"
 import { userForApi } from "@/lib/auth/session"
-import { exportFileName, toCsv, toXlsx, type ExportColumn } from "@/lib/records/export"
+import { exportResponse, type ExportColumn } from "@/lib/records/export"
 import { readEnum } from "@/lib/records/list-params"
 import { WEIGHT_METHOD_LABELS } from "@/lib/records/rules"
 import { formatRegistration } from "@/lib/reference/definitions"
@@ -39,25 +37,5 @@ export async function GET(request: Request) {
   const params = { ...parseTripParams(sp), deleted: false, page: 1 }
   const rows = await loadTripsForExport(user, params)
 
-  await db.transaction(async (tx) => {
-    await audit(tx, {
-      user,
-      action: "export",
-      model: "truck_trip",
-      changes: { format, rows: rows.length, filters: tripParamsToQuery(params) },
-    })
-  })
-
-  const name = exportFileName("truck-trips", params.from, params.to, format)
-  const headers = {
-    "Content-Disposition": `attachment; filename="${name}"`,
-    "Cache-Control": "no-store",
-  }
-  if (format === "csv") {
-    return new Response(toCsv(COLUMNS, rows), { headers: { ...headers, "Content-Type": "text/csv; charset=utf-8" } })
-  }
-  const body = await toXlsx(COLUMNS, rows, { sheetName: "Truck trips", title: "Truck trips" })
-  return new Response(new Uint8Array(body), {
-    headers: { ...headers, "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
-  })
+  return exportResponse({ user, model: "truck_trip", fileBase: "truck-trips", title: "Truck trips", format, columns: COLUMNS, rows, filters: tripParamsToQuery(params) })
 }

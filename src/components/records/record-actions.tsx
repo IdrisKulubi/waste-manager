@@ -2,16 +2,32 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { FormField } from "@/components/forms/form-field"
-import { controlClass } from "@/components/forms/form-field"
+import { FormField, controlClass } from "@/components/forms/form-field"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { notify } from "@/components/ui/toast"
-import { deleteTrip, restoreTrip } from "@/lib/actions/trips"
+import type { RecordFormState } from "@/lib/records/rules"
 import { cn } from "@/lib/utils"
 
-/** Soft delete with a required reason (DQ-04), and restore for administrators. */
-export function TripActions({ id, canDelete, canRestore }: { id: string; canDelete: boolean; canRestore: boolean }) {
+/** Soft delete with a required reason (DQ-04), and restore for administrators. Any record type. */
+export function RecordActions({
+  id,
+  noun,
+  listHref,
+  canDelete,
+  canRestore,
+  onDelete,
+  onRestore,
+}: {
+  id: string
+  /** "trip", "intake", "disposal" */
+  noun: string
+  listHref: string
+  canDelete: boolean
+  canRestore: boolean
+  onDelete: (id: string, reason: string) => Promise<RecordFormState>
+  onRestore: (id: string) => Promise<RecordFormState>
+}) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState("")
@@ -20,21 +36,21 @@ export function TripActions({ id, canDelete, canRestore }: { id: string; canDele
 
   function remove() {
     start(async () => {
-      const r = await deleteTrip(id, reason)
+      const r = await onDelete(id, reason)
       if (r.ok) {
-        notify.success(r.message ?? "Trip deleted.")
+        notify.success(r.message ?? "Deleted.")
         setOpen(false)
-        router.push("/trips")
+        router.push(listHref)
       } else if (r.fieldErrors?.reason) setError(r.fieldErrors.reason)
-      else notify.error(r.message ?? "Couldn't delete the trip.")
+      else notify.error(r.message ?? `Couldn't delete the ${noun}.`)
     })
   }
 
   function restore() {
     start(async () => {
-      const r = await restoreTrip(id)
-      if (r.ok) notify.success(r.message ?? "Trip restored.")
-      else notify.error(r.message ?? "Couldn't restore the trip.")
+      const r = await onRestore(id)
+      if (r.ok) notify.success(r.message ?? "Restored.")
+      else notify.error(r.message ?? `Couldn't restore the ${noun}.`)
       router.refresh()
     })
   }
@@ -43,18 +59,18 @@ export function TripActions({ id, canDelete, canRestore }: { id: string; canDele
     <>
       {canRestore && (
         <Button variant="outline" className="h-11 sm:h-10" onClick={restore} disabled={pending}>
-          Restore trip
+          Restore {noun}
         </Button>
       )}
       {canDelete && (
         <Button variant="outline" className="h-11 text-destructive sm:h-10" onClick={() => setOpen(true)}>
-          Delete trip
+          Delete {noun}
         </Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="gap-5 sm:max-w-md sm:p-6">
           <DialogHeader>
-            <DialogTitle className="text-title-3">Delete this trip?</DialogTitle>
+            <DialogTitle className="text-title-3">Delete this {noun}?</DialogTitle>
             <DialogDescription className="text-footnote">
               It leaves the list and the totals. It stays in the audit log, and an administrator can restore it.
             </DialogDescription>
@@ -79,7 +95,7 @@ export function TripActions({ id, canDelete, canRestore }: { id: string; canDele
               Cancel
             </Button>
             <Button variant="destructive" onClick={remove} disabled={pending}>
-              {pending ? "Deleting…" : "Delete trip"}
+              {pending ? "Deleting…" : `Delete ${noun}`}
             </Button>
           </div>
         </DialogContent>

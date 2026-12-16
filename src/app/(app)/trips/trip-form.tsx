@@ -1,16 +1,14 @@
 "use client"
 
-import { useActionState, useEffect, useState } from "react"
+import { useActionState, useState } from "react"
 import { useRouter } from "next/navigation"
-import { WarningIcon } from "@phosphor-icons/react"
-import { FormField, FormMessage, SelectInput, TextInput, controlClass } from "@/components/forms/form-field"
-import { Button } from "@/components/ui/button"
-import { notify } from "@/components/ui/toast"
+import { FormField, SelectInput, TextInput } from "@/components/forms/form-field"
+import { ChoiceGroup } from "@/components/records/choice-group"
+import { FieldErrorSummary, FixedValue, FormButtons, NotesField, ReasonField, RecordWarnings, WeightInput, useRecordResult } from "@/components/records/form-parts"
 import { saveTrip } from "@/lib/actions/trips"
 import { WEIGHT_METHOD_LABELS, WEIGHT_METHODS, type RecordFormState } from "@/lib/records/rules"
 import { LOAD_TYPE_LABELS, LOAD_TYPES } from "@/lib/trips/definitions"
 import type { TripFormOptions } from "@/lib/trips/queries"
-import { cn } from "@/lib/utils"
 
 /**
  * Truck-trip entry and edit form (TRK-01). One column, large controls, numeric keypad
@@ -43,22 +41,7 @@ export function TripForm({
   )
 
 
-  useEffect(() => {
-    if (!state) return
-    if (state.ok && mode === "create") {
-      const id = state.id
-      notify.success(state.message ?? "Truck trip saved.", id ? { action: { label: "View trip", onClick: () => router.push(`/trips/${id}`) } } : undefined)
-    } else if (state.ok) {
-      notify.success(state.message ?? "Changes saved.")
-      router.push(`/trips/${state.id ?? tripId}`)
-    } else if (state.message) {
-      notify.error(state.message)
-    } else if (state.fieldErrors) {
-      // Move focus to the first field with an error.
-      document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per result
-  }, [state])
+  useRecordResult(state, { mode, basePath: "/trips", recordId: tripId, viewLabel: "View trip" })
 
   // After a new trip is saved, a fresh form (new key) that keeps the date: clerks enter several.
   const values = state?.ok ? { ...defaults, tripDate: state.values?.tripDate ?? "" } : (state?.values ?? defaults)
@@ -164,10 +147,7 @@ function TripFields({
       </div>
 
       {fixedSiteName ? (
-        <div className="space-y-1.5">
-          <p className="text-subhead font-medium">Destination</p>
-          <p className="flex h-11 items-center rounded-md border border-dashed px-3 text-callout text-muted-foreground sm:h-10">{fixedSiteName}</p>
-        </div>
+        <FixedValue label="Destination" value={fixedSiteName} />
       ) : (
         <FormField id="siteId" label="Destination site" error={errors.siteId}>
           {(p) => (
@@ -191,14 +171,7 @@ function TripFields({
         choices={LOAD_TYPES.map((t) => ({ value: t, label: LOAD_TYPE_LABELS[t] }))}
       />
 
-      <FormField id="weightKg" label="Load weight (kg)" error={errors.weightKg}>
-        {(p) => (
-          <div className="relative">
-            <TextInput {...p} name="weightKg" inputMode="decimal" autoComplete="off" placeholder="0" defaultValue={values.weightKg ?? ""} className="pr-12 tabular-nums" />
-            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-callout text-muted-foreground">kg</span>
-          </div>
-        )}
-      </FormField>
+      <WeightInput label="Load weight (kg)" defaultValue={values.weightKg} error={errors.weightKg} />
 
       <ChoiceGroup
         name="weightMethod"
@@ -208,89 +181,14 @@ function TripFields({
         choices={WEIGHT_METHODS.map((m) => ({ value: m, label: WEIGHT_METHOD_LABELS[m] }))}
       />
 
-      <FormField id="notes" label="Notes" optional error={errors.notes}>
-        {(p) => <textarea {...p} name="notes" rows={3} defaultValue={values.notes ?? ""} className={cn(controlClass, "h-auto py-2.5")} />}
-      </FormField>
+      <NotesField defaultValue={values.notes} error={errors.notes} />
 
-      {needsReason && (
-        <FormField id="reason" label="Reason for the change" hint="Kept in the audit log." error={errors.reason}>
-          {(p) => <TextInput {...p} name="reason" defaultValue={values.reason ?? ""} />}
-        </FormField>
-      )}
+      {needsReason && <ReasonField defaultValue={values.reason} error={errors.reason} />}
 
-      {state && !state.ok && state.warnings && state.warnings.length > 0 && (
-        <div role="alert" className="space-y-3 rounded-md border border-warning/40 bg-warning-bg p-4">
-          <div className="flex gap-2.5">
-            <WarningIcon className="mt-0.5 size-5 shrink-0 text-warning" weight="fill" aria-hidden="true" />
-            <ul className="space-y-1 text-callout">
-              {state.warnings.map((w) => (
-                <li key={w.kind}>{w.message}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="flex flex-wrap gap-2 pl-7.5">
-            <Button type="submit" name="confirm" value="1" variant="outline" size="sm" disabled={pending}>
-              Save anyway
-            </Button>
-            <span className="self-center text-footnote text-muted-foreground">or change the details above.</span>
-          </div>
-        </div>
-      )}
+      <RecordWarnings state={state} pending={pending} />
+      <FieldErrorSummary state={state} />
 
-      {state && !state.ok && state.fieldErrors && Object.keys(state.fieldErrors).length > 1 && (
-        <FormMessage tone="error">Check the {Object.keys(state.fieldErrors).length} fields marked in red.</FormMessage>
-      )}
-
-      <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" className="h-11 sm:h-10" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit" className="h-11 sm:h-10" disabled={pending}>
-          {pending ? "Saving…" : mode === "create" ? "Save trip" : "Save changes"}
-        </Button>
-      </div>
+      <FormButtons pending={pending} mode={mode} noun="trip" onCancel={onCancel} />
     </form>
-  )
-}
-
-/** Large radio buttons as a segmented choice, with no default (DQ-02). */
-function ChoiceGroup({
-  name,
-  label,
-  choices,
-  value,
-  error,
-}: {
-  name: string
-  label: string
-  choices: { value: string; label: string }[]
-  value?: string
-  error?: string
-}) {
-  return (
-    <fieldset className="space-y-1.5" aria-invalid={error ? true : undefined} aria-describedby={error ? `${name}-error` : undefined}>
-      <legend className="mb-1.5 text-subhead font-medium">{label}</legend>
-      <div className={cn("grid gap-2", choices.length === 2 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3")}>
-        {choices.map((c) => (
-          <label
-            key={c.value}
-            className={cn(
-              "flex h-11 cursor-pointer items-center justify-center rounded-md border bg-card px-3 text-callout font-medium transition-colors hover:border-border-strong sm:h-10",
-              "has-checked:border-foreground has-checked:bg-foreground has-checked:text-background",
-              "has-focus-visible:ring-3 has-focus-visible:ring-ring/30",
-              error && "border-destructive"
-            )}
-          >
-            <input type="radio" name={name} value={c.value} defaultChecked={value === c.value} className="sr-only" />
-            {c.label}
-          </label>
-        ))}
-      </div>
-      {error && (
-        <p id={`${name}-error`} className="text-footnote text-destructive">
-          {error}
-        </p>
-      )}
-    </fieldset>
   )
 }

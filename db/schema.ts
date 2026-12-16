@@ -67,6 +67,15 @@ export const vehicleOwnerEnum = pgEnum("vehicle_owner", ["county", "cbo", "priva
 /** DQ-02: every weight says how it was obtained. No default: the user must choose. */
 export const weightMethodEnum = pgEnum("weight_method", ["weighed", "estimated"])
 
+/** INT-01 routes: A = mixed truck load; B = dry recyclables recovered at a dumpsite. */
+export const intakeRouteEnum = pgEnum("intake_route", ["A", "B"])
+
+/** INT-01 where an intake load came from. */
+export const intakeSourceEnum = pgEnum("intake_source", ["truck_trip", "member_delivery", "other"])
+
+/** DSP-01 what was disposed. */
+export const disposalSourceEnum = pgEnum("disposal_source", ["mrf_residual", "direct_truck", "other"])
+
 /** TRK-01 load types. */
 export const loadTypeEnum = pgEnum("load_type", ["mixed", "sorted", "residual"])
 
@@ -341,3 +350,58 @@ export const truckTrip = pgTable(
 )
 
 export type TruckTripRow = typeof truckTrip.$inferSelect
+
+/**
+ * INT-01: a load received at an MRF. `site_id` is the receiving MRF.
+ * Route A may link one truck trip whose destination is that MRF (INT-02);
+ * route B needs the dumpsite it came from (§7.1).
+ */
+export const intakeLoad = pgTable(
+  "intake_load",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    intakeDate: date("intake_date", { mode: "string" }).notNull(),
+    intakeTime: time("intake_time").notNull(),
+    route: intakeRouteEnum("route").notNull(),
+    sourceType: intakeSourceEnum("source_type").notNull(),
+    truckTripId: uuid("truck_trip_id").references(() => truckTrip.id, { onDelete: "restrict" }),
+    originSiteId: uuid("origin_site_id").references(() => site.id, { onDelete: "restrict" }),
+    ...operationalColumns(),
+  },
+  (t) => [
+    index("intake_load_site_date_idx").on(t.siteId, t.intakeDate),
+    index("intake_load_date_idx").on(t.intakeDate),
+    // A truck trip is received once (deleted intakes free the trip again).
+    uniqueIndex("intake_load_trip_uq").on(t.truckTripId).where(sql`${t.truckTripId} is not null and not ${t.isDeleted}`),
+    check("intake_load_trip_source_ck", sql`${t.truckTripId} is null or ${t.sourceType} = 'truck_trip'`),
+    check("intake_load_route_b_ck", sql`${t.route} <> 'B' or ${t.originSiteId} is not null`),
+    ...operationalChecks("intake_load", t),
+  ]
+)
+
+/**
+ * DSP-01: residual waste taken to a dumpsite. `site_id` is the site the record
+ * belongs to (the MRF for MRF residual; used for site scoping); `disposal_site_id`
+ * is the dumpsite it went to.
+ */
+export const disposal = pgTable(
+  "disposal",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    disposalDate: date("disposal_date", { mode: "string" }).notNull(),
+    disposalSiteId: uuid("disposal_site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "restrict" }),
+    source: disposalSourceEnum("source").notNull(),
+    truckTripId: uuid("truck_trip_id").references(() => truckTrip.id, { onDelete: "restrict" }),
+    ...operationalColumns(),
+  },
+  (t) => [
+    index("disposal_site_date_idx").on(t.siteId, t.disposalDate),
+    index("disposal_dsite_date_idx").on(t.disposalSiteId, t.disposalDate),
+    ...operationalChecks("disposal", t),
+  ]
+)
+
+export type IntakeLoadRow = typeof intakeLoad.$inferSelect
+export type DisposalRow = typeof disposal.$inferSelect

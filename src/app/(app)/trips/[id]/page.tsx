@@ -10,7 +10,9 @@ import { formatRegistration } from "@/lib/reference/definitions"
 import { LOAD_TYPE_LABELS } from "@/lib/trips/definitions"
 import { loadTrip } from "@/lib/trips/queries"
 import { cn } from "@/lib/utils"
-import { TripActions } from "./trip-actions"
+import { DetailList } from "@/components/records/list-parts"
+import { RecordActions } from "@/components/records/record-actions"
+import { deleteTrip, restoreTrip } from "@/lib/actions/trips"
 
 export const metadata = { title: "Truck trip – Waste Records" }
 
@@ -68,14 +70,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         </p>
       )}
 
-      <dl className="divide-y rounded-xl border bg-card">
-        {rows.map(([k, v]) => (
-          <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-3 px-4 py-3 text-callout">
-            <dt className="text-muted-foreground">{k}</dt>
-            <dd className="min-w-0 break-words">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <DetailList rows={rows} />
 
       <div className="flex flex-wrap items-center gap-3">
         {edit.allowed && (
@@ -83,7 +78,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
             Change trip
           </Link>
         )}
-        <TripActions id={trip.id} canDelete={del.allowed} canRestore={restore} />
+        <RecordActions id={trip.id} noun="trip" listHref="/trips" canDelete={del.allowed} canRestore={restore} onDelete={deleteTrip} onRestore={restoreTrip} />
         {!edit.allowed && !trip.isDeleted && <p className="text-footnote text-muted-foreground">{edit.reason}</p>}
       </div>
       {user.role === "sys_admin" && (
