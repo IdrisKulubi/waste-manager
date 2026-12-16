@@ -3,54 +3,47 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Design tokens — see DESIGN.md (§3 color, §4 type, §5 radius, §6 depth, §18).
+ * Design tokens — see DESIGN.md (§3 color, §4 type, §5.3 radius, §6 depth, §18).
+ * Based on Vercel's Geist design system (values read from vercel.com/geist).
  * Components use these tokens only: no raw hex values or one-off font sizes.
- * Palette is built from GIZ corporate colors; values marked "derived" are
- * tints/shades made for dark mode or contrast.
  */
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    /* Fonts: system stack, nothing downloaded (DESIGN.md §4.1) */
-    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji",
-        "Segoe UI Emoji";
+    /* Fonts: Geist, loaded in layout.tsx via the geist package (DESIGN.md §4.1) */
+    --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-heading: var(--font-sans);
-    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-        "Liberation Mono", monospace;
+    --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    /* Type scale (DESIGN.md §4.2): text-display, text-title-1, ... */
-    --text-display: 2.25rem;
-    --text-display--line-height: 1.1;
-    --text-display--letter-spacing: -0.022em;
-    --text-display--font-weight: 700;
-    --text-title-1: 1.75rem;
-    --text-title-1--line-height: 1.15;
-    --text-title-1--letter-spacing: -0.02em;
-    --text-title-1--font-weight: 700;
-    --text-title-2: 1.375rem;
-    --text-title-2--line-height: 1.25;
-    --text-title-2--letter-spacing: -0.015em;
+    /* Type scale (DESIGN.md §4.2) — Geist values under our token names */
+    --text-display: 2rem;              /* heading-32 */
+    --text-display--line-height: 2.5rem;
+    --text-display--letter-spacing: -0.04em;
+    --text-display--font-weight: 600;
+    --text-title-1: 1.5rem;            /* heading-24 */
+    --text-title-1--line-height: 2rem;
+    --text-title-1--letter-spacing: -0.04em;
+    --text-title-1--font-weight: 600;
+    --text-title-2: 1.25rem;           /* heading-20 */
+    --text-title-2--line-height: 1.625rem;
+    --text-title-2--letter-spacing: -0.02em;
     --text-title-2--font-weight: 600;
-    --text-title-3: 1.125rem;
-    --text-title-3--line-height: 1.35;
-    --text-title-3--letter-spacing: -0.01em;
+    --text-title-3: 1rem;              /* heading-16 */
+    --text-title-3--line-height: 1.5rem;
+    --text-title-3--letter-spacing: -0.02em;
     --text-title-3--font-weight: 600;
-    --text-body: 1rem;
-    --text-body--line-height: 1.5;
-    --text-callout: 0.9375rem;
-    --text-callout--line-height: 1.45;
-    --text-subhead: 0.875rem;
-    --text-subhead--line-height: 1.4;
-    --text-subhead--letter-spacing: 0.005em;
+    --text-body: 1rem;                 /* copy-16 */
+    --text-body--line-height: 1.5rem;
+    --text-callout: 0.875rem;          /* copy-14 / label-14 */
+    --text-callout--line-height: 1.25rem;
+    --text-subhead: 0.875rem;          /* label-14 strong, button-14 */
+    --text-subhead--line-height: 1.25rem;
     --text-subhead--font-weight: 500;
-    --text-footnote: 0.8125rem;
-    --text-footnote--line-height: 1.4;
-    --text-footnote--letter-spacing: 0.01em;
-    --text-caption: 0.75rem;
-    --text-caption--line-height: 1.35;
-    --text-caption--letter-spacing: 0.02em;
+    --text-footnote: 0.8125rem;        /* copy-13 */
+    --text-footnote--line-height: 1.125rem;
+    --text-caption: 0.75rem;           /* label-12 */
+    --text-caption--line-height: 1rem;
     --text-caption--font-weight: 500;
 
     /* Shadows, tinted with ink (DESIGN.md §6) */
@@ -71,6 +64,8 @@
     --color-indicator-disposed: var(--indicator-disposed);
     --color-indicator-payments: var(--indicator-payments);
     --color-chart-7: var(--chart-7);
+    --color-border-strong: var(--border-strong);
+    --color-link: var(--link);
     --color-chart-6: var(--chart-6);
 
     /* shadcn mappings */
@@ -106,128 +101,134 @@
     --color-foreground: var(--foreground);
     --color-background: var(--background);
 
-    /* Radius: base 12px (DESIGN.md §5.3) */
-    --radius-sm: calc(var(--radius) * 0.5);   /* 6px  badges, checkbox */
-    --radius-md: calc(var(--radius) * 0.833); /* 10px inputs, buttons */
-    --radius-lg: var(--radius);               /* 12px cards, menus */
-    --radius-xl: calc(var(--radius) * 1.333); /* 16px dialogs */
-    --radius-2xl: calc(var(--radius) * 1.667);/* 20px bottom sheets */
-    --radius-3xl: calc(var(--radius) * 2);
-    --radius-4xl: calc(var(--radius) * 2.667);
+    /* Radius (DESIGN.md §5.3): Geist materials — 6px controls, 12px surfaces, 16px sheets */
+    --radius-sm: 0.25rem;  /* 4px  badges, checkbox */
+    --radius-md: 0.375rem; /* 6px  inputs, buttons, tooltips */
+    --radius-lg: 0.5rem;   /* 8px  small tiles */
+    --radius-xl: 0.75rem;  /* 12px cards, menus, dialogs */
+    --radius-2xl: 1rem;    /* 16px sheets */
+    --radius-3xl: 1rem;
+    --radius-4xl: 1rem;
 }
 
 :root {
-    --radius: 0.75rem;
+    --radius: 0.375rem;
 
-    --background: #f4f7f8;           /* derived */
-    --foreground: #153743;           /* GIZ Grey Darker (ink) */
-    --card: #ffffff;
-    --card-foreground: #153743;
+    /* Geist light: background-100 #fff, background-200 #fafafa, gray-100…1000 */
+    --background: #fafafa;           /* background-200 */
+    --foreground: #171717;           /* gray-1000 */
+    --card: #ffffff;                 /* background-100 */
+    --card-foreground: #171717;
     --popover: #ffffff;
-    --popover-foreground: #153743;
-    --primary: #146269;              /* GIZ Petrol */
+    --popover-foreground: #171717;
+    --primary: #171717;              /* gray-1000: black primary button */
     --primary-foreground: #ffffff;
-    --secondary: #e0eef3;            /* GIZ Petrol Light */
-    --secondary-foreground: #146269;
-    --muted: #e6eef0;                /* GIZ Grey Lighter */
-    --muted-foreground: #4f6b79;     /* derived */
-    --accent: #f2ffc7;               /* GIZ Green Lighter */
-    --accent-foreground: #153743;
-    --destructive: #c80f0f;          /* GIZ Red — errors/destructive only */
-    --border: #d5dde2;               /* GIZ Grey Light */
-    --input: #d5dde2;
-    --ring: #146269;
+    --secondary: #ffffff;            /* white button with border */
+    --secondary-foreground: #171717;
+    --muted: #f2f2f2;                /* gray-100 */
+    --muted-foreground: #4d4d4d;     /* gray-900 */
+    --accent: #ebebeb;               /* gray-200: hover */
+    --accent-foreground: #171717;
+    --destructive: #cb2a2f;          /* red-900 */
+    --border: #00000014;             /* gray-alpha-400 */
+    --input: #00000014;
+    --border-strong: #c9c9c9;        /* gray-500: hover border */
+    --ring: #0072f5;                 /* blue-700 */
+    --link: #0068d6;                 /* blue-900 */
 
-    --success: #587c12;              /* GIZ Green Darker */
-    --success-bg: #f2ffc7;
-    --warning: #a85d0d;              /* GIZ Yellow Darker */
-    --warning-bg: #fff7d6;
-    --info: #0072ab;                 /* GIZ Blue Darker */
-    --info-bg: #e0f6fe;
+    --success: #297a3a;              /* green-900 */
+    --success-bg: color-mix(in oklab, #45a557 12%, transparent);
+    --warning: #a35200;              /* amber-900 */
+    --warning-bg: color-mix(in oklab, #ffb224 18%, transparent);
+    --info: #0068d6;                 /* blue-900 */
+    --info-bg: color-mix(in oklab, #0072f5 10%, transparent);
 
-    --indicator-received: #146269;
-    --indicator-recovered: #587c12;
-    --indicator-sold: #0072ab;
-    --indicator-disposed: #5a7a8b;
-    --indicator-payments: #894ac9;
+    --indicator-received: #0072f5;   /* blue-700 */
+    --indicator-recovered: #45a557;  /* green-700 */
+    --indicator-sold: #12a594;       /* teal-700 */
+    --indicator-disposed: #8f8f8f;   /* gray-700 */
+    --indicator-payments: #8e4ec6;   /* purple-700 */
 
     /* Material groups */
-    --chart-1: #94b91b; /* organic  */
-    --chart-2: #dd7913; /* paper    */
-    --chart-3: #0072ab; /* plastics */
-    --chart-4: #146269; /* glass    */
-    --chart-5: #5a7a8b; /* metals   */
-    --chart-6: #894ac9; /* other    */
-    --chart-7: #153743; /* residual */
+    --chart-1: #45a557; /* organic  */
+    --chart-2: #ffb224; /* paper    */
+    --chart-3: #0072f5; /* plastics */
+    --chart-4: #12a594; /* glass    */
+    --chart-5: #8f8f8f; /* metals   */
+    --chart-6: #8e4ec6; /* other    */
+    --chart-7: #171717; /* residual */
 
-    --elevation-sm: 0 1px 2px rgb(21 55 67 / 0.06);
-    --elevation-md: 0 4px 12px rgb(21 55 67 / 0.08), 0 1px 3px rgb(21 55 67 / 0.06);
-    --elevation-lg: 0 12px 32px rgb(21 55 67 / 0.14), 0 2px 6px rgb(21 55 67 / 0.08);
+    --elevation-sm: 0 1px 2px #0000000a;
+    --elevation-md: 0 4px 8px -4px #0000001a, 0 16px 24px -8px #0000000f;
+    --elevation-lg: 0 8px 16px -4px #0000001f, 0 24px 32px -8px #00000014;
 
-    --sidebar: #ffffff;
-    --sidebar-foreground: #153743;
-    --sidebar-primary: #146269;
+    --sidebar: #fafafa;
+    --sidebar-foreground: #171717;
+    --sidebar-primary: #171717;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e0eef3;
-    --sidebar-accent-foreground: #146269;
-    --sidebar-border: #d5dde2;
-    --sidebar-ring: #146269;
+    --sidebar-accent: #ebebeb;
+    --sidebar-accent-foreground: #171717;
+    --sidebar-border: #00000014;
+    --sidebar-ring: #0072f5;
 }
 
 .dark {
-    --background: #0b1d24;           /* derived */
-    --foreground: #e6eef0;
-    --card: #132a33;                 /* derived */
-    --card-foreground: #e6eef0;
-    --popover: #1b3640;              /* derived */
-    --popover-foreground: #e6eef0;
-    --primary: #4fb0b8;              /* derived from GIZ Petrol */
-    --primary-foreground: #0b1d24;
-    --secondary: #1b3640;
-    --secondary-foreground: #bce3ed;
-    --muted: #1b3640;
-    --muted-foreground: #aabdc8;
-    --accent: #2b3a10;               /* derived */
-    --accent-foreground: #bae23a;
-    --destructive: #f07272;          /* derived */
-    --border: #2a4753;               /* derived */
-    --input: #2a4753;
-    --ring: #bae23a;
+    /* Geist dark: black page, #0a0a0a cards, white-alpha hairlines */
+    --background: #000000;           /* background-200 */
+    --foreground: #ededed;           /* gray-1000 */
+    --card: #0a0a0a;                 /* background-100 */
+    --card-foreground: #ededed;
+    --popover: #0a0a0a;
+    --popover-foreground: #ededed;
+    --primary: #ededed;              /* white primary button */
+    --primary-foreground: #0a0a0a;
+    --secondary: #0a0a0a;
+    --secondary-foreground: #ededed;
+    --muted: #1a1a1a;                /* gray-100 */
+    --muted-foreground: #a1a1a1;     /* gray-900 */
+    --accent: #1f1f1f;               /* gray-200 */
+    --accent-foreground: #ededed;
+    --destructive: #ff6166;          /* red-900 */
+    --border: #ffffff24;             /* gray-alpha-400 */
+    --input: #ffffff24;
+    --border-strong: #454545;        /* gray-500 */
+    --ring: #52a8ff;                 /* blue-900 */
+    --link: #52a8ff;
 
-    --success: #bae23a;
-    --success-bg: #22300b;
-    --warning: #fdc400;
-    --warning-bg: #3a2c05;
-    --info: #84dcfc;
-    --info-bg: #0b2c3d;
+    --success: #62c073;
+    --success-bg: color-mix(in oklab, #45a557 16%, transparent);
+    --warning: #f2a20d;
+    --warning-bg: color-mix(in oklab, #ffb224 14%, transparent);
+    --info: #52a8ff;
+    --info-bg: color-mix(in oklab, #0072f5 18%, transparent);
 
-    --indicator-received: #4fb0b8;
-    --indicator-recovered: #bae23a;
-    --indicator-sold: #84dcfc;
-    --indicator-disposed: #aabdc8;
-    --indicator-payments: #bc81f2;
+    --indicator-received: #0072f5;
+    --indicator-recovered: #45a557;
+    --indicator-sold: #12a594;
+    --indicator-disposed: #8f8f8f;
+    --indicator-payments: #8e4ec6;
 
-    --chart-1: #bae23a;
-    --chart-2: #fdc400;
-    --chart-3: #84dcfc;
-    --chart-4: #4fb0b8;
-    --chart-5: #aabdc8;
-    --chart-6: #bc81f2;
-    --chart-7: #d5dde2;
+    --chart-1: #45a557;
+    --chart-2: #ffb224;
+    --chart-3: #0072f5;
+    --chart-4: #12a594;
+    --chart-5: #8f8f8f;
+    --chart-6: #8e4ec6;
+    --chart-7: #ededed;
 
-    /* Dark mode: lighter surfaces instead of shadows */
+    /* Shadows vanish on black: borders separate surfaces */
     --elevation-sm: 0 0 #0000;
-    --elevation-md: 0 0 #0000;
-    --elevation-lg: 0 12px 32px rgb(0 0 0 / 0.5);
+    --elevation-md: 0 8px 24px #00000080;
+    --elevation-lg: 0 16px 48px #000000b3;
 
-    --sidebar: #132a33;
-    --sidebar-foreground: #e6eef0;
-    --sidebar-primary: #4fb0b8;
-    --sidebar-primary-foreground: #0b1d24;
-    --sidebar-accent: #1b3640;
-    --sidebar-accent-foreground: #bce3ed;
-    --sidebar-border: #2a4753;
-    --sidebar-ring: #bae23a;
+    --sidebar: #000000;
+    --sidebar-foreground: #ededed;
+    --sidebar-primary: #ededed;
+    --sidebar-primary-foreground: #0a0a0a;
+    --sidebar-accent: #1f1f1f;
+    --sidebar-accent-foreground: #ededed;
+    --sidebar-border: #ffffff24;
+    --sidebar-ring: #52a8ff;
 }
 
 @layer base {
@@ -247,17 +248,17 @@
 @layer components {
     /* Translucent bars: top bar, bottom tab bar, sticky save bar (DESIGN.md §6) */
     .material-bar {
-        background: color-mix(in oklab, var(--card) 78%, transparent);
-        backdrop-filter: blur(16px) saturate(160%);
-        -webkit-backdrop-filter: blur(16px) saturate(160%);
-        border-color: color-mix(in oklab, var(--border) 70%, transparent);
+        background: color-mix(in oklab, var(--background) 80%, transparent);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-color: var(--border);
     }
 }
 
 /* Accessibility preferences (DESIGN.md §12.2) */
 @media (prefers-reduced-transparency: reduce) {
     .material-bar {
-        background: var(--card);
+        background: var(--background);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
     }

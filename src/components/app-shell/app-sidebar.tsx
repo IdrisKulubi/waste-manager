@@ -22,12 +22,7 @@ export function AppSidebar({
       className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex"
     >
       <div className="flex h-14 items-center gap-2.5 px-5">
-        <span
-          aria-hidden
-          className="grid size-8 place-items-center rounded-lg bg-primary text-[0.8125rem] font-bold text-primary-foreground"
-        >
-          WR
-        </span>
+       
         <div className="leading-tight">
           <p className="text-subhead font-semibold">Waste Records</p>
           <p className="text-caption text-muted-foreground">Taita Taveta County</p>
@@ -64,14 +59,14 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-10 items-center gap-3 rounded-lg px-2.5 text-callout transition-colors",
+        "flex h-9 items-center gap-3 rounded-md px-2.5 text-callout transition-colors",
         "outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
         active
-          ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-          : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+          ? "bg-sidebar-accent font-medium text-sidebar-foreground"
+          : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
       )}
     >
-      <NavIcon name={item.icon} weight={active ? "fill" : "regular"} className="size-5 shrink-0" />
+      <NavIcon name={item.icon} className="size-5 shrink-0" />
       {item.label}
     </Link>
   )

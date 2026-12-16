@@ -29,7 +29,7 @@ export default async function LoginPage({
           </div>
         </header>
 
-        <section className="rounded-2xl border bg-card p-6 text-card-foreground shadow-sm">
+        <section className="rounded-xl border bg-card p-6 text-card-foreground">
           <LoginForm callbackUrl={safeCallback(params.callbackUrl)} />
         </section>
 

@@ -61,7 +61,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
         {(a11y) => <PasswordInput {...a11y} name="password" autoComplete="current-password" required />}
       </FormField>
 
-      <Button type="submit" disabled={pending} className="h-12 w-full rounded-xl text-body font-semibold">
+      <Button type="submit" disabled={pending} className="h-11 sm:h-10 w-full rounded-md text-subhead font-medium">
         {pending && <SpinnerGapIcon className="size-5 animate-spin" aria-hidden />}
         {pending ? "Signing in…" : "Sign in"}
       </Button>

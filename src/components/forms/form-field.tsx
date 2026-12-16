@@ -45,7 +45,7 @@ export function FormField({
 }
 
 export const controlClass =
-  "h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3.5 text-body outline-none transition-[border-color,box-shadow] " +
+  "h-11 sm:h-10 w-full min-w-0 rounded-md border border-input bg-card px-3 text-body outline-none hover:border-border-strong sm:text-callout transition-[border-color,box-shadow] " +
   "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 " +
   "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 disabled:opacity-50"
 
@@ -68,7 +68,7 @@ export function PasswordInput({ className, ...props }: Omit<React.ComponentProps
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute top-1/2 right-1 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+        className="absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
       >
         {visible ? <EyeSlashIcon className="size-5" /> : <EyeIcon className="size-5" />}
       </button>
@@ -82,7 +82,7 @@ export function FormMessage({ tone, children }: { tone: "error" | "success"; chi
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "rounded-xl border px-4 py-3 text-callout",
+        "rounded-md border px-3 py-2.5 text-callout",
         tone === "error"
           ? "border-destructive/30 bg-destructive/10 text-destructive"
           : "border-success/30 bg-success-bg text-foreground"

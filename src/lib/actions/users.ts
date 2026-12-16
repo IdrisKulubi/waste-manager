@@ -131,7 +131,6 @@ export async function updateUser(
   })
 
   revalidatePath("/admin/users")
-  revalidatePath(`/admin/users/${userId}`)
   return { ok: true, message: "Changes saved." }
 }
 
@@ -164,7 +163,6 @@ export async function setUserActive(userId: string, active: boolean): Promise<Us
   })
 
   revalidatePath("/admin/users")
-  revalidatePath(`/admin/users/${userId}`)
   return { ok: true, message: active ? "Account reactivated." : "Account deactivated. The person is signed out at once." }
 }
 
@@ -198,7 +196,7 @@ export async function resetUserPassword(userId: string): Promise<UserFormState> 
     })
   })
 
-  revalidatePath(`/admin/users/${userId}`)
+  revalidatePath("/admin/users")
   return {
     ok: true,
     message: `New temporary password for “${before.username}”. They must change it at their next login.`,
@@ -228,7 +226,7 @@ export async function unlockUser(userId: string): Promise<UserFormState> {
     })
   })
 
-  revalidatePath(`/admin/users/${userId}`)
+  revalidatePath("/admin/users")
   return { ok: true, message: "Account unlocked." }
 }
 

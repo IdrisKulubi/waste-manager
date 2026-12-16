@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useActionState } from "react"
 import { SpinnerGapIcon } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
@@ -23,10 +22,14 @@ export function UserForm({
   action,
   defaults,
   mode,
+  onCancel,
+  onAddAnother,
 }: {
   action: Action
   defaults: UserFormDefaults
   mode: "create" | "edit"
+  onCancel: () => void
+  onAddAnother?: () => void
 }) {
   const [state, formAction, pending] = useActionState<UserFormState | null, FormData>(action, null)
   const errors = state?.fieldErrors ?? {}
@@ -37,12 +40,14 @@ export function UserForm({
       <div className="space-y-4">
         <TemporaryPassword message={state.message ?? ""} password={state.temporaryPassword} />
         <div className="flex flex-wrap gap-3">
-          <Link href="/admin/users" className="inline-flex h-11 items-center rounded-xl bg-primary px-4 text-callout font-semibold text-primary-foreground">
-            Back to users
-          </Link>
-          <Link href="/admin/users/new" className="inline-flex h-11 items-center rounded-xl border px-4 text-callout font-medium">
-            Add another user
-          </Link>
+          <button type="button" onClick={onCancel} className="inline-flex h-11 sm:h-10 items-center rounded-md bg-primary px-4 text-callout font-medium text-primary-foreground">
+            Done
+          </button>
+          {onAddAnother && (
+            <button type="button" onClick={onAddAnother} className="inline-flex h-11 sm:h-10 items-center rounded-md border px-4 text-callout font-medium">
+              Add another user
+            </button>
+          )}
         </div>
       </div>
     )
@@ -50,10 +55,11 @@ export function UserForm({
 
   return (
     // key: reset the uncontrolled inputs to the returned values after a failed submit
-    <form key={JSON.stringify(values)} action={formAction} className="space-y-5" noValidate>
+    <form key={JSON.stringify(values)} action={formAction} className="space-y-4" noValidate>
       {state?.ok && state.message && <FormMessage tone="success">{state.message}</FormMessage>}
       {state && !state.ok && state.message && <FormMessage tone="error">{state.message}</FormMessage>}
 
+      <div className="grid gap-4 sm:grid-cols-2">
       <FormField id="fullName" label="Full name" error={errors.fullName}>
         {(a11y) => <TextInput {...a11y} name="fullName" defaultValue={values.fullName} autoComplete="off" required />}
       </FormField>
@@ -61,7 +67,7 @@ export function UserForm({
       <FormField
         id="username"
         label="Username"
-        hint="Used to sign in. Lower case letters, numbers, dot, dash or underscore."
+        hint="Used to sign in: lower case, numbers, . _ -"
         error={errors.username}
       >
         {(a11y) => (
@@ -80,7 +86,7 @@ export function UserForm({
       <FormField
         id="role"
         label="Role"
-        hint="MRF supervisors and data clerks will be linked to one site once sites are set up."
+        hint="Clerks and MRF supervisors get one site once sites are set up."
         error={errors.role}
       >
         {(a11y) => (
@@ -97,15 +103,16 @@ export function UserForm({
           </SelectInput>
         )}
       </FormField>
+      </div>
 
-      <div className="flex flex-wrap gap-3 pt-1">
-        <Button type="submit" disabled={pending} className="h-12 rounded-xl px-6 text-body font-semibold">
+      <div className="flex flex-row-reverse flex-wrap gap-3 border-t pt-4">
+        <Button type="submit" disabled={pending} className="h-11 sm:h-10 rounded-md px-4 text-subhead font-medium">
           {pending && <SpinnerGapIcon className="size-5 animate-spin" aria-hidden />}
           {mode === "create" ? "Create user" : "Save changes"}
         </Button>
-        <Link href="/admin/users" className="inline-flex h-12 items-center rounded-xl px-4 text-callout font-medium text-primary">
-          Cancel
-        </Link>
+        <button type="button" onClick={onCancel} className="inline-flex h-11 sm:h-10 items-center rounded-md px-4 text-callout font-medium text-primary">
+          {state?.ok ? "Close" : "Cancel"}
+        </button>
       </div>
     </form>
   )

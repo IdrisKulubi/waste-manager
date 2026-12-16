@@ -21,11 +21,11 @@ export default async function ChangePasswordPage() {
             before you continue.
           </p>
         </header>
-        <section className="rounded-2xl border bg-card p-6 text-card-foreground shadow-sm">
+        <section className="rounded-xl border bg-card p-6 text-card-foreground">
           <PasswordChangeForm forced />
         </section>
         <form action={signOutAction} className="text-center">
-          <button type="submit" className="text-callout text-primary underline-offset-4 hover:underline">
+          <button type="submit" className="text-callout text-link underline-offset-4 hover:underline">
             Sign out
           </button>
         </form>

@@ -9,7 +9,7 @@ export default function Forbidden() {
       <p className="text-callout text-muted-foreground">
         Your role does not include this page. If you need it, ask your system administrator.
       </p>
-      <Link href="/" className="inline-block text-callout font-medium text-primary underline-offset-4 hover:underline">
+      <Link href="/" className="inline-block text-callout font-medium text-link underline-offset-4 hover:underline">
         Go to your home page
       </Link>
     </div>

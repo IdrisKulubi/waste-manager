@@ -20,7 +20,7 @@ export function TemporaryPassword({ message, password }: { message: string; pass
             await navigator.clipboard.writeText(password)
             setCopied(true)
           }}
-          className="inline-flex h-11 items-center gap-1.5 rounded-xl border bg-background px-3 text-callout font-medium"
+          className="inline-flex h-11 sm:h-10 items-center gap-1.5 rounded-md border bg-background px-3 text-callout font-medium"
         >
           {copied ? <CheckIcon className="size-5" aria-hidden /> : <CopyIcon className="size-5" aria-hidden />}
           {copied ? "Copied" : "Copy"}

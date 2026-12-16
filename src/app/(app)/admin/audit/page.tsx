@@ -69,7 +69,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
     return s ? `?${s}` : "?"
   }
 
-  const control = "h-11 w-full rounded-xl border border-input bg-background px-3 text-callout"
+  const control = "h-11 sm:h-10 w-full rounded-md border border-input bg-card px-3 text-callout hover:border-border-strong"
 
   return (
     <div className="space-y-4">
@@ -111,10 +111,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
         </label>
         {record && <input type="hidden" name="record" value={record} />}
         <div className="flex items-end gap-2">
-          <button type="submit" className="h-11 rounded-xl bg-primary px-4 text-callout font-semibold text-primary-foreground">
+          <button type="submit" className="h-11 sm:h-10 rounded-md bg-primary px-4 text-callout font-medium text-primary-foreground">
             Filter
           </button>
-          <Link href="/admin/audit" className="inline-flex h-11 items-center px-2 text-callout text-primary">
+          <Link href="/admin/audit" className="inline-flex h-11 sm:h-10 items-center px-2 text-callout text-link">
             Clear
           </Link>
         </div>
@@ -145,7 +145,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
               </div>
               {r.changes && Object.keys(r.changes).length > 0 && (
                 <details className="text-footnote">
-                  <summary className="cursor-pointer text-primary">Details</summary>
+                  <summary className="cursor-pointer text-link">Details</summary>
                   <pre className="mt-1 max-h-72 overflow-auto rounded-lg bg-muted p-3 font-mono text-caption whitespace-pre-wrap">
                     {JSON.stringify(r.changes, null, 2)}
                   </pre>
@@ -158,9 +158,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
 
       {pages > 1 && (
         <nav aria-label="Pages" className="flex items-center justify-between text-callout">
-          {page > 1 ? <Link href={pageHref(page - 1)} className="text-primary">‹ Newer</Link> : <span />}
+          {page > 1 ? <Link href={pageHref(page - 1)} className="text-link hover:underline">‹ Newer</Link> : <span />}
           <span className="text-muted-foreground">Page {page} of {pages}</span>
-          {page < pages ? <Link href={pageHref(page + 1)} className="text-primary">Older ›</Link> : <span />}
+          {page < pages ? <Link href={pageHref(page + 1)} className="text-link hover:underline">Older ›</Link> : <span />}
         </nav>
       )}
     </div>

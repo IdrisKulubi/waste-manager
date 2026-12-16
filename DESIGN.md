@@ -5,7 +5,8 @@ The design system for the whole app. Every screen, component, chart and PDF foll
 - **Spec:** [`requirements.md`](requirements.md) (§9 dashboards, §11 non-functional, §12.3 data protection)
 - **Plan:** [`PROGRESS.md`](PROGRESS.md)
 - **Stack:** Next.js 16, Tailwind CSS v4, shadcn/ui (Base UI), Phosphor icons, Recharts, Framer Motion, next-themes
-- **Approach:** Apple's interface guidelines (clarity, deference, depth; responsive, interruptible motion), adapted for the web and for **low-end Android phones on mobile data**
+- **Approach:** Vercel's **Geist** design system (https://vercel.com/geist): neutral grays, high contrast, Geist Sans and Geist Mono, thin borders, small radii, dense but calm layouts. Adapted for **low-end Android phones on mobile data** (bigger touch targets on phones, 16 px inputs).
+- **Source of the values:** read from Vercel's live Geist pages on 16 Dec 2026 (colors, typography, materials). Where Geist publishes no number (shadows, button heights) this file says so and gives our own value.
 
 If a screen needs something this file does not cover, add it here first, then build it.
 
@@ -55,7 +56,7 @@ The app is a **calm, practical tool**. It is used by data clerks on phones at th
 
 ## 2. Brand and co-branding
 
-The tool belongs to **Taita Taveta County Government**, supported by **GIZ** (through IACL). The palette is built from the **GIZ corporate colors** (taken from giz.de's stylesheet), combined in a way that is our own: GIZ's **petrol** and **lime green** lead, and GIZ's signature **red** is kept for the GIZ logo and for errors only.
+The tool belongs to **Taita Taveta County Government**, supported by **GIZ** (through IACL). The interface follows **Vercel's Geist** look: black, white and grays carry the whole UI, and color appears only where it means something (status, materials, charts). GIZ's identity lives in the **logos** on the login page and reports, not in the UI colors. GIZ red is never used as a UI color.
 
 | Rule | |
 |---|---|
@@ -67,67 +68,75 @@ The tool belongs to **Taita Taveta County Government**, supported by **GIZ** (th
 
 ## 3. Color
 
-### 3.1 Source palette (GIZ corporate colors)
+### 3.1 Source palette (Geist scales)
 
-These are the raw GIZ values. Components never use them directly; they use the semantic tokens in 3.2.
+Geist uses **two backgrounds** and **10-step scales** (100–1000). Each gray step has one job. Values were read from vercel.com/geist/colors (light and dark themes). Components never use these directly; they use the semantic tokens in 3.2.
 
-| Name | Hex | Used for |
-|---|---|---|
-| GIZ Petrol | `#146269` | **Primary brand color** |
-| GIZ Petrol Light | `#E0EEF3` | Selected rows, primary tint backgrounds |
-| GIZ Petrol Lighter | `#BCE3ED` | Hover tints |
-| GIZ Green | `#BAE23A` | **Accent**: highlights, "recovered", focus glow in dark mode (always with dark text) |
-| GIZ Green Dark | `#94B91B` | Chart color (organic) |
-| GIZ Green Darker | `#587C12` | Success text and icons |
-| GIZ Green Lighter | `#F2FFC7` | Success backgrounds |
-| GIZ Grey Darker | `#153743` | **Ink**: main text color (instead of pure black) |
-| GIZ Grey Dark | `#5A7A8B` | Icons, chart color (metals) |
-| GIZ Grey | `#AABDC8` | Disabled, dark-mode secondary text |
-| GIZ Grey Light | `#D5DDE2` | Borders |
-| GIZ Grey Lighter | `#E6EEF0` | Subtle fills, table header |
-| GIZ Yellow | `#FDC400` | Warning fill (with dark text) |
-| GIZ Yellow Dark | `#DD7913` | "Estimated" marker, chart color (paper) |
-| GIZ Yellow Darker | `#A85D0D` | Warning text |
-| GIZ Yellow Lighter | `#FFF7D6` | Warning backgrounds |
-| GIZ Blue Darker | `#0072AB` | Info, links (large text / icons), chart color (plastics) |
-| GIZ Blue Lighter | `#E0F6FE` | Info backgrounds |
-| GIZ Violet Dark | `#894AC9` | Chart color (other) |
-| GIZ Red | `#C80F0F` | **Errors and destructive actions only**, GIZ logo |
-| GIZ Red Dark | `#880000` | Destructive hover |
-| GIZ Red Light | `#F1C2C2` | Error backgrounds |
+**Backgrounds**
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `background-100` | `#FFFFFF` | `#0A0A0A` | Cards, inputs, popovers, dialogs (element background) |
+| `background-200` | `#FAFAFA` | `#000000` | Page background, sidebar |
+
+**Gray** (the workhorse: text, icons, fills, borders)
+
+| Step | Light | Dark | Job |
+|---|---|---|---|
+| 100 | `#F2F2F2` | `#1A1A1A` | Component background (muted fill, skeleton) |
+| 200 | `#EBEBEB` | `#1F1F1F` | Hover background |
+| 300 | `#E6E6E6` | `#292929` | Active / pressed background |
+| 400 | `#EBEBEB` | `#2E2E2E` | Default border |
+| 500 | `#C9C9C9` | `#454545` | Hover border |
+| 600 | `#A8A8A8` | `#878787` | Active border |
+| 700 | `#8F8F8F` | `#8F8F8F` | High-contrast background (disabled solid) |
+| 800 | `#7D7D7D` | `#7D7D7D` | Hover on high-contrast background |
+| 900 | `#4D4D4D` | `#A1A1A1` | **Secondary text and icons** |
+| 1000 | `#171717` | `#EDEDED` | **Primary text and icons**, primary button fill |
+
+**Gray alpha** (only where the background must show through: borders on any surface, shadows, overlays): `gray-alpha-400` = `#00000014` light / `#FFFFFF24` dark. We use it for **all hairline borders**.
+
+**Accent scales** (step 700 = solid fill, step 900 = text on a light/dark surface)
+
+| Scale | 700 (both themes) | 900 light | 900 dark |
+|---|---|---|---|
+| Blue | `#0072F5` | `#0068D6` | `#52A8FF` |
+| Red | `#E5484D` | `#CB2A2F` | `#FF6166` |
+| Amber | `#FFB224` | `#A35200` | `#F2A20D` |
+| Green | `#45A557` | `#297A3A` | `#62C073` |
+| Teal | `#12A594` | — | — |
+| Purple | `#8E4EC6` | — | — |
 
 ### 3.2 Semantic tokens
 
-Components use these names only (they map onto shadcn's CSS variables, see §18). Values marked *derived* are not GIZ colors; they are tints/shades of GIZ colors made for dark mode or contrast. **Check every pair with a contrast checker when implementing**; targets are in 3.4.
+Components use these names only (they map onto shadcn's CSS variables, see §18).
 
-| Token | Light | Dark | Meaning |
-|---|---|---|---|
-| `background` | `#F4F7F8` *derived* | `#0B1D24` *derived* | Page background (Apple-style grouped background) |
-| `card` / `popover` | `#FFFFFF` | `#132A33` *derived* | Surfaces that hold content |
-| `foreground` | `#153743` | `#E6EEF0` | Main text |
-| `muted` | `#E6EEF0` | `#1B3640` *derived* | Subtle fills, table header, skeletons |
-| `muted-foreground` | `#4F6B79` *derived* | `#AABDC8` | Secondary text, labels' hints, units |
-| `border` / `input` | `#D5DDE2` | `#2A4753` *derived* | Hairlines, input borders |
-| `primary` | `#146269` | `#4FB0B8` *derived* | Main action, active nav, links |
-| `primary-foreground` | `#FFFFFF` | `#0B1D24` | Text on primary |
-| `secondary` | `#E0EEF3` | `#1B3640` | Secondary buttons, selected chips |
-| `secondary-foreground` | `#146269` | `#BCE3ED` | Text on secondary |
-| `accent` | `#F2FFC7` | `#2B3A10` *derived* | Hover tint on menu items, "new" highlight |
-| `accent-foreground` | `#153743` | `#BAE23A` | |
-| `ring` | `#146269` | `#BAE23A` | Focus ring (2 px + 2 px offset) |
-| `destructive` | `#C80F0F` | `#F07272` *derived* | Delete, errors |
-| `success` | `#587C12` | `#BAE23A` | Saved, approved, weighed |
-| `success-bg` | `#F2FFC7` | `#22300B` *derived* | |
-| `warning` | `#A85D0D` | `#FDC400` | Duplicate warning, old date, estimated |
-| `warning-bg` | `#FFF7D6` | `#3A2C05` *derived* | |
-| `info` | `#0072AB` | `#84DCFC` | Tips, neutral notices |
-| `info-bg` | `#E0F6FE` | `#0B2C3D` *derived* | |
+| Token | Light | Dark | Geist source | Meaning |
+|---|---|---|---|---|
+| `background` | `#FAFAFA` | `#000000` | background-200 | Page |
+| `card` / `popover` | `#FFFFFF` | `#0A0A0A` | background-100 | Surfaces that hold content |
+| `foreground` | `#171717` | `#EDEDED` | gray-1000 | Main text |
+| `muted` | `#F2F2F2` | `#1A1A1A` | gray-100 | Subtle fills, table header, skeletons |
+| `muted-foreground` | `#4D4D4D` | `#A1A1A1` | gray-900 | Secondary text, hints, units |
+| `accent` | `#EBEBEB` | `#1F1F1F` | gray-200 | Hover background (rows, menu items, ghost buttons) |
+| `border` | `#00000014` | `#FFFFFF24` | gray-alpha-400 | Hairlines on every surface |
+| `input` | `#00000014` | `#FFFFFF24` | gray-alpha-400 | Input border (hover → gray-500) |
+| `primary` | `#171717` | `#EDEDED` | gray-1000 | **Main action**: black button in light, white in dark |
+| `primary-foreground` | `#FFFFFF` | `#0A0A0A` | background-100 | Text on primary |
+| `secondary` | `#FFFFFF` | `#0A0A0A` | background-100 + border | Secondary button (white with border) |
+| `link` | `#0068D6` | `#52A8FF` | blue-900 | Inline links |
+| `ring` | `#0072F5` | `#52A8FF` | blue-700 / blue-900 | Focus ring |
+| `destructive` | `#CB2A2F` | `#FF6166` | red-900 | Delete, errors |
+| `success` | `#297A3A` | `#62C073` | green-900 | Saved, approved, weighed |
+| `warning` | `#A35200` | `#F2A20D` | amber-900 | Duplicate, old date, estimated |
+| `info` | `#0068D6` | `#52A8FF` | blue-900 | Tips, neutral notices |
+| `*-bg` | the colour at 10 % | the colour at 14 % | — | Badge and alert backgrounds |
 
 **Rules**
-- **Color means something.** Petrol = action/navigation. Green = good/recovered/weighed. Amber = warning/estimated. Red = error/destructive. Blue = information. Nothing else gets color.
-- **Red is never decorative** and never the brand color (it would make every screen look like an error).
+- **Black and white do the work.** The primary button is `gray-1000` (black in light, white in dark). Color is never decoration.
+- **Color means something.** Blue = link/focus/info. Green = good/recovered/weighed. Amber = warning/estimated. Red = error/destructive.
 - **Never rely on color alone:** status always has an icon or a word too (e.g. amber "Est." badge, not just an amber number).
-- **Lime green (`#BAE23A`) and yellow (`#FDC400`) are fills only in light mode**, always with ink text (`#153743`). They fail contrast as text on white.
+- Amber 700 (`#FFB224`) is a fill only, with dark text. For amber text use amber-900.
 
 ### 3.3 Domain colors
 
@@ -138,43 +147,42 @@ Components use these names only (they map onto shadcn's CSS variables, see §18)
 | Weighed | Plain number. Optional small green check icon in detail views. |
 | Estimated | Number followed by an amber **"Est."** badge (`warning` text on `warning-bg`). In charts, estimated parts use a hatched pattern of the same color. |
 
-**Indicators** (dashboards and reports):
+**Indicators** (dashboards and reports), all from Geist 700 steps so they read in both themes:
 
 | Indicator | Color |
 |---|---|
-| Received at MRF | Petrol `#146269` |
-| Recovered | GIZ Green Darker `#587C12` (light) / `#BAE23A` (dark) |
-| Sold / revenue | Blue Darker `#0072AB` |
-| Disposed / residual | Grey Dark `#5A7A8B` (not red: disposal is not an error) |
-| Payments to members | Violet Dark `#894AC9` |
+| Received at MRF | Blue `#0072F5` |
+| Recovered | Green `#45A557` |
+| Sold / revenue | Teal `#12A594` |
+| Disposed / residual | Gray-700 `#8F8F8F` (not red: disposal is not an error) |
+| Payments to members | Purple `#8E4EC6` |
 
 **Material groups** (charts, badges, legends; order follows `material_category.sort_order`):
 
-| Group | Color | Dark mode |
-|---|---|---|
-| Organic | `#94B91B` | `#BAE23A` |
-| Paper | `#DD7913` | `#FDC400` |
-| Plastics | `#0072AB` | `#84DCFC` |
-| Glass | `#146269` | `#4FB0B8` |
-| Metals | `#5A7A8B` | `#AABDC8` |
-| Other (textiles, e-waste, other) | `#894AC9` | `#BC81F2` |
-| Residual | `#153743` | `#D5DDE2` |
+| Group | Color |
+|---|---|
+| Organic | Green `#45A557` |
+| Paper | Amber `#FFB224` |
+| Plastics | Blue `#0072F5` |
+| Glass | Teal `#12A594` |
+| Metals | Gray-700 `#8F8F8F` |
+| Other (textiles, e-waste, other) | Purple `#8E4EC6` |
+| Residual | Gray-1000 (`#171717` / `#EDEDED`) |
 
 When a chart shows individual materials of one group (e.g. PET, HDPE, LDPE, PP), use the group color at 100 / 75 / 55 / 40 % opacity, never a new hue.
 
 ### 3.4 Contrast targets
 
-- Body text and labels: **≥ 4.5 : 1** (WCAG AA). Aim for 7 : 1 on entry forms (outdoor use).
-- Large text (≥ 24 px, or ≥ 19 px bold), icons, input borders, focus rings, chart marks: **≥ 3 : 1**.
-- Measured examples (light): ink on white ≈ 12 : 1; petrol on white ≈ 7 : 1; red on white ≈ 6 : 1; green darker on white ≈ 4.9 : 1; yellow darker on white ≈ 4.8 : 1.
-- `#0072AB` on white is ≈ 4.3 : 1: use it for icons, chart marks and **large** text only; small links use `primary`.
+- Body text and labels: **≥ 4.5 : 1** (WCAG AA). Gray-1000 on white ≈ 17.9 : 1; gray-900 on white ≈ 8.5 : 1; gray-900 dark (`#A1A1A1`) on black ≈ 8.3 : 1.
+- Large text, icons, input borders, focus rings, chart marks: **≥ 3 : 1**. Hairline borders (gray-alpha-400) are decorative; an input must still be identifiable by its label and its hover/focus border.
+- **Never put body text in gray-700 or gray-800**; they are for fills only.
 
 ### 3.5 Light and dark mode
 
-- Both themes ship. **Default: light.** Users can choose Light, Dark or System in the account menu (`next-themes`, class strategy, already installed).
-- Dark mode is not inverted light mode: surfaces get **lighter as they rise** (background → card → popover), shadows are replaced by lighter surfaces and hairline borders.
-- Theme changes cross-fade (`color`, `background-color`, 200 ms); no flash on load (`suppressHydrationWarning` + `next-themes` script, already in `layout.tsx`).
-- Charts and PDFs: charts follow the theme; **PDF and Excel reports are always light**.
+- Both themes ship. **Default: follows the device**; users can choose Light, Dark or Same as device in the account menu (`next-themes`, class strategy).
+- Dark mode is Geist's: a **pure black page** (`#000`) with **`#0A0A0A` cards** and white-alpha hairlines; no shadows on cards.
+- No flash on load (`suppressHydrationWarning` + `next-themes` script, already in `layout.tsx`).
+- Charts follow the theme; **PDF and Excel reports are always light**.
 
 ---
 
@@ -182,41 +190,44 @@ When a chart shows individual materials of one group (e.g. PET, HDPE, LDPE, PP),
 
 ### 4.1 Font
 
-**System font stack** — San Francisco on iPhone/Mac, Roboto on Android, Segoe UI on Windows. Zero download, best rendering on every device, fastest on mobile data.
+**Geist Sans** for all text and **Geist Mono** for codes, IDs and inline technical values, from the `geist` npm package (self-hosted by `next/font`, so no request to Google or Vercel at runtime; SIL Open Font License 1.1).
 
+```ts
+// src/app/layout.tsx
+import { GeistSans } from "geist/font/sans"
+import { GeistMono } from "geist/font/mono"
+<html className={`${GeistSans.variable} ${GeistMono.variable}`}>
+```
 ```css
---font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-             "Helvetica Neue", Arial, "Noto Sans", sans-serif,
-             "Apple Color Emoji", "Segoe UI Emoji";
---font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-             "Liberation Mono", monospace;
+--font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+--font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 ```
 
-- Remove the `Inter` and `Geist_Mono` imports from `src/app/layout.tsx` (`next/font/google`).
-- **All numbers use tabular figures** (`font-variant-numeric: tabular-nums`, Tailwind `tabular-nums`) so columns of weights and KES line up. Mono is only for codes (member no., receipt no., IDs).
-- `font-optical-sizing: auto` on `html` (San Francisco uses it).
+- **All numbers use tabular figures** (`tabular-nums`) so columns of weights and KES line up.
+- Body text is `antialiased` (as on vercel.com).
 
 ### 4.2 Type scale
 
-Sizes in `rem` so the user's phone text-size setting still works. Tracking tightens as size grows; leading loosens as size shrinks.
+Our token names stay; the values are Geist's (measured on vercel.com/geist/typography). Geist headings are **600 with tight negative tracking**; body and labels are **400 with no tracking**; emphasis is 500 or 600.
 
-| Token | Size / line height | Weight | Tracking | Use |
-|---|---|---|---|---|
-| `display` | 2.25rem / 1.1 (36 px) | 700 | -0.022em | KPI tile number |
-| `title-1` | 1.75rem / 1.15 (28 px) | 700 | -0.02em | Page title (desktop) |
-| `title-2` | 1.375rem / 1.25 (22 px) | 600 | -0.015em | Page title (mobile), section headers |
-| `title-3` | 1.125rem / 1.35 (18 px) | 600 | -0.01em | Card titles, dialog titles |
-| `body` | 1rem / 1.5 (16 px) | 400 | 0 | Default text, **all inputs** (16 px stops iOS zooming into fields) |
-| `body-strong` | 1rem / 1.5 | 600 | 0 | Emphasis, table totals |
-| `callout` | 0.9375rem / 1.45 (15 px) | 400 | 0 | Table cells on desktop, list rows |
-| `subhead` | 0.875rem / 1.4 (14 px) | 500 | 0.005em | Field labels, tabs, buttons (sm) |
-| `footnote` | 0.8125rem / 1.4 (13 px) | 400 | 0.01em | Helper text, chart notes ("data from … to …, X% estimated") |
-| `caption` | 0.75rem / 1.35 (12 px) | 500 | 0.02em | Badges, axis labels. **Minimum size anywhere.** |
+| Token | Size / line height | Weight | Tracking | Geist class | Use |
+|---|---|---|---|---|---|
+| `display` | 32 / 40 px | 600 | -0.04em | heading-32 | KPI tile number |
+| `title-1` | 24 / 32 px | 600 | -0.04em | heading-24 | Page title |
+| `title-2` | 20 / 26 px | 600 | -0.02em | heading-20 | Section headers |
+| `title-3` | 16 / 24 px | 600 | -0.02em | heading-16 | Card titles, dialog titles |
+| `body` | 16 / 24 px | 400 | 0 | copy-16 | Paragraphs; **inputs on phones** (16 px stops iOS zooming) |
+| `callout` | 14 / 20 px | 400 | 0 | copy-14 / label-14 | **The default UI size**: table cells, list rows, inputs on desktop, menu items |
+| `subhead` | 14 / 20 px | 500 | 0 | label-14 strong / button-14 | Field labels, buttons, tabs |
+| `footnote` | 13 / 18 px | 400 | 0 | copy-13 | Helper text, secondary lines, chart notes |
+| `caption` | 12 / 16 px | 500 | 0 | label-12 | Badges, axis labels. **Minimum size anywhere.** |
+
+(The vercel.com page did not give a clean reading for heading-24; its value follows the same rule as heading-32: size + 8 px line height, -0.04em.)
 
 **Rules**
-- Build hierarchy with **weight + size together**. Use only 400, 500, 600, 700.
-- One `title` per screen. No all-caps text except badge labels (`caption`, +0.04em tracking).
-- Units sit next to numbers in `muted-foreground`, one step smaller: **1,234.50** <sub>kg</sub>.
+- Most of the UI is 14 px (`callout` / `subhead`); big type is rare.
+- One title per screen. No all-caps text.
+- Units sit next to numbers in `muted-foreground`: **1,234.50** <sub>kg</sub>.
 
 ---
 
@@ -251,55 +262,42 @@ A **4 px base grid**. Use Tailwind spacing only (`1` = 4 px). Allowed steps: 1, 
 
 ### 5.3 Radius
 
-One base radius, scaled. Set `--radius: 0.75rem` (12 px).
+Geist "materials" radii: **6 px** for everyday surfaces and controls, **12 px** for raised surfaces and floating menus and dialogs, **16 px** for full-screen sheets.
 
-| Element | Radius |
-|---|---|
-| Badges, checkbox | 6 px (`rounded-sm`) |
-| Inputs, buttons, segmented controls | 10 px (`rounded-md`) |
-| Cards, popovers, menus | 12 px (`rounded-lg`) |
-| Dialogs, bottom sheets (top corners) | 16–20 px (`rounded-xl` / `rounded-2xl`) |
-| Avatars, pill chips | full |
-
-Nested corners: inner radius = outer radius − padding (a 12 px card with 4 px padding holds 8 px children).
+| Element | Radius | Tailwind |
+|---|---|---|
+| Badges, checkbox, small chips | 4 px | `rounded-sm` |
+| Inputs, buttons, tooltips, list rows inside a card | 6 px | `rounded-md` |
+| Segmented controls, small tiles | 8 px | `rounded-lg` |
+| Cards, popovers, menus, dialogs | 12 px | `rounded-xl` |
+| Bottom sheets (top corners), full-screen panels | 16 px | `rounded-2xl` |
+| Avatars, status dots | full | `rounded-full` |
 
 ---
 
 ## 6. Surfaces, depth and materials
 
-Depth shows hierarchy. Keep it light: few levels, soft shadows.
+Geist separates surfaces with **1 px borders**, not shadows. Shadows only appear on floating things (menus, dialogs), and they are translucent.
 
-| Level | Surface | Light mode | Dark mode |
+| Level | Surface | Light | Dark |
 |---|---|---|---|
-| 0 | Page | `background` | `background` |
-| 1 | Card, table, form | `card` + 1 px `border` | `card` + 1 px `border` |
-| 2 | Sticky header, bottom bar, sticky form actions | Translucent material (below) | Translucent material |
-| 3 | Popover, menu, toast | `popover` + shadow-md | `popover` (lighter) + border |
-| 4 | Dialog, bottom sheet | `popover` + shadow-lg over a scrim | same, scrim darker |
+| 0 | Page | `background` (#FAFAFA) | `background` (#000) |
+| 1 | Card, table, form | `card` + 1 px `border`, no shadow | same |
+| 2 | Top bar, bottom tab bar, sticky form actions | `background` + bottom/top border (no blur needed) | same |
+| 3 | Popover, menu, tooltip | `popover` + border + `shadow-md` | `popover` + border |
+| 4 | Dialog, sheet | `popover` + border + `shadow-lg` over a scrim | same, darker scrim |
 
-**Shadows (light mode)** — tinted with ink, never pure black:
+**Shadows** (Geist publishes none; ours are translucent black, as the Geist colors page asks):
 ```css
---shadow-sm: 0 1px 2px rgb(21 55 67 / 0.06);
---shadow-md: 0 4px 12px rgb(21 55 67 / 0.08), 0 1px 3px rgb(21 55 67 / 0.06);
---shadow-lg: 0 12px 32px rgb(21 55 67 / 0.14), 0 2px 6px rgb(21 55 67 / 0.08);
+--shadow-sm: 0 1px 2px #0000000a;
+--shadow-md: 0 4px 8px -4px #0000001a, 0 16px 24px -8px #0000000f;
+--shadow-lg: 0 8px 16px -4px #0000001f, 0 24px 32px -8px #00000014;
 ```
+In dark mode, shadows are invisible on black: the border does the job.
 
-**Translucent material** (header, bottom tab bar, sticky "Save" bar) — content scrolls underneath:
-```css
-.material-bar {
-  background: color-mix(in oklab, var(--card) 78%, transparent);
-  backdrop-filter: blur(16px) saturate(160%);
-  border-color: color-mix(in oklab, var(--border) 70%, transparent);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .material-bar { background: var(--card); backdrop-filter: none; }
-}
-```
-- Use a hairline border where the bar meets content, not a heavy shadow.
-- Never stack a translucent surface on another translucent surface.
-- Low-end phones: blur is cheap at this size; do not blur large areas or full-screen backgrounds.
+**Bars** (`.material-bar`): the page background at 80 % with a light blur and a hairline border, so scrolled content fades under it. Reduced-transparency users get a solid background.
 
-**Scrim** for dialogs and sheets: `rgb(11 29 36 / 0.4)` light, `rgb(0 0 0 / 0.6)` dark.
+**Scrim** for dialogs and sheets: `rgb(0 0 0 / 0.4)` light, `rgb(0 0 0 / 0.7)` dark.
 
 ---
 
@@ -354,37 +352,41 @@ Use the existing shadcn/ui components in `src/components/ui/`. Restyle them thro
 
 | Variant | Look | Use |
 |---|---|---|
-| `default` (primary) | Petrol fill, white text | **One per screen**: Save, Submit, Approve |
-| `secondary` | Petrol-light fill, petrol text | Second action: Add line, Export |
-| `outline` | Card fill, border | Neutral: Cancel, Filters |
-| `ghost` | No fill | Toolbar and row actions |
-| `destructive` | Red fill, white text | Delete (only inside a confirmation dialog) |
-| `link` | Petrol text, underline on hover | Inline navigation |
+| `default` (primary) | gray-1000 fill (black / white), background-100 text | **One per screen**: Save, Submit, Approve |
+| `outline` / `secondary` | background-100 fill, 1 px border, hover gray-100 | Second action: Cancel, Export, Filters |
+| `ghost` (Geist "tertiary") | No fill, hover gray-200 | Toolbar and row actions |
+| `destructive` | red-700 fill, white text | Delete (only inside a confirmation dialog) |
+| `link` | blue-900 text, underline on hover | Inline navigation |
 
-- **Sizes:** default height **48 px** on mobile, 40 px on desktop (`h-12 lg:h-10`); `lg` 56 px for the Record hub tiles. Icon buttons are at least 44 × 44 px.
-- Pressed state appears **on press**, not on release: `active:scale-[0.98]` + slightly darker fill, 100 ms.
-- Busy state: keep the label, add a spinner, disable double-submit. Never replace the label with only a spinner.
-- Primary action on mobile forms sits in the **sticky action bar**, full width.
+- **Sizes** (Geist gives sizes but no numbers; ours): small 32 px, **default 40 px**, large 48 px. On phones the default is **44 px** (`h-11 sm:h-10`) so it is easy to tap; icon buttons are at least 40 × 40 px. Radius 6 px, label `subhead` (14 px / 500).
+- Labels say **verb + noun**: "Save trip", "Add user", "Reset password".
+- Busy state: keep the label, add a spinner, keep the button focusable, block double-submit.
+- Disable a button only when the action is impossible, and say why nearby.
 
 ### 8.2 Cards
 
-`card` surface, 1 px border, 12 px radius, `p-4 md:p-6`. Title (`title-3`) + optional description (`footnote`, muted) + content. No shadows on cards in lists; `shadow-sm` allowed on dashboard tiles.
+`card` surface, 1 px border, **12 px radius**, no shadow, `p-4 md:p-6`. Title (`title-3`) + optional description (`footnote`, muted) + content. Sections inside a card are split by a full-width border (as Vercel's "Production Deployment" card), not by gaps.
 
 ### 8.3 Badges and chips
 
-- **Status badges** (`caption`, uppercase): Est. (warning), Weighed (success, detail views only), Approved (success), Pending (warning), Paid (success), Deleted (destructive outline), Inactive (muted).
-- **Filter chips**: pill shape, outline; selected = `secondary` fill with a check icon.
+- **Status badges**: `caption` (12 px / 500), 4 px radius or pill, colored text on the matching `*-bg`: Est. (warning), Approved (success), Pending (warning), Paid (success), Deleted (destructive), Inactive (muted).
+- **Status dots**: an 8 px dot + word ("● Ready"), as Vercel shows deployment status.
+- **Filter chips**: outline, 6 px radius; selected = gray-1000 border with a check icon.
 
 ### 8.4 Dialogs and sheets
 
-- **Mobile:** bottom sheets (`drawer`) for pickers, filters and confirmations; they come up from the bottom and dismiss downwards (swipe or tap the scrim).
-- **Desktop:** centered dialogs (`dialog`), max width 480 px.
-- **Confirmation dialogs only for destructive or irreversible actions** (soft delete, deactivate user, reopen an approved day). They name the thing and the consequence: "Delete truck trip KBZ 123A, 12/01/2027? It will be removed from all totals. Reason:"
+- **Desktop:** centered dialog, 12 px radius, border + `shadow-lg`. Width fits the content: 480 px for confirmations, up to 768 px for forms (two-column fields). Header (title + description), body, and a footer bar with the actions on the right, separated by a border.
+- **Mobile:** bottom sheets for pickers, filters and confirmations.
+- **Confirmation dialogs only for destructive or irreversible actions.** They name the thing and the consequence.
 - Duplicate warnings are **not** dialogs; they are inline alerts (see §11).
+
+### 8.6 Loading
+
+Use **skeletons** shaped like the content (gray-100 blocks with a subtle pulse), as Vercel's dashboard does, not spinners in the middle of the page. Spinners are only for buttons that are busy.
 
 ### 8.5 Tables and lists
 
-- **≥ 768 px:** table (`table`) with a sticky header (`muted` fill, `subhead`), row height 48 px, numbers right-aligned with `tabular-nums`, a **totals row** at the bottom in `body-strong` on `muted`.
+- **≥ 768 px:** table (`table`) with a sticky header (`muted` fill, `subhead`), row height 40–48 px, numbers right-aligned with `tabular-nums`, a **totals row** at the bottom in `body-strong` on `muted`.
 - **< 768 px:** each row becomes a **row card**: main line = date + main number (e.g. "12/01 · 4,250 kg Est."), second line = muted details (vehicle, site), chevron on the right. Tap opens the detail.
 - Every list has: filter bar, result count, export button (Excel / CSV), pagination ("Load more" on mobile, pages on desktop), empty state.
 - Soft-deleted rows are hidden by default; admins can show them with a filter; they then appear with strikethrough + "Deleted" badge.
@@ -405,10 +407,10 @@ The most important part of the app. Target: **a typical entry in under 1 minute*
 
 ### 9.2 Inputs
 
-- Height 48 px mobile / 40 px desktop, `body` size (16 px), 10 px radius, `input` border, focus = 2 px `ring` + 2 px offset.
+- Height 44 px on phones / 40 px from `sm` up (`h-11 sm:h-10`); text `body` (16 px) on phones and `callout` (14 px) from `sm` up; 6 px radius, `input` border, hover gray-500 border, focus = blue `ring` (3 px at 30 %) + ring-colored border.
 - **Weight input** (`weight-input.tsx`): `inputmode="decimal"`, large right-aligned number, "kg" suffix inside the field, thousands separators shown when not focused.
 - **Money input:** `inputmode="decimal"`, "KES" prefix inside the field.
-- **Weighed / Estimated:** a two-button **segmented control**, full width, 48 px tall, nothing selected at first; Estimated shows the amber marker when chosen.
+- **Weighed / Estimated:** a two-button **segmented control**, full width, 44 px tall, nothing selected at first; Estimated shows the amber marker when chosen.
 - **Pickers with many options** (member, vehicle, buyer): searchable combobox (`combobox` / `command`) in a bottom sheet on mobile; search by name **and** number.
 - **Short fixed lists** (route A/B, load type, payment status): segmented control or radio cards, not a dropdown.
 - **Date:** native date input on mobile (fastest, familiar), shadcn calendar on desktop. Display DD/MM/YYYY.
@@ -565,7 +567,7 @@ Check names against the installed Phosphor version before use.
 
 Required by requirements §11 ("large touch targets, labels on every field, enough contrast, simple words").
 
-- Touch targets **≥ 44 × 44 px** (48 px for primary controls on mobile), with ≥ 8 px between targets.
+- Touch targets **≥ 44 × 44 px** (primary controls 44 px on phones, 40 px on desktop), with ≥ 8 px between targets.
 - Every input has a visible `<label>`; errors linked with `aria-describedby`; required fields marked in text ("Required"), not only with `*`.
 - Visible focus ring on every interactive element (`ring` token, 2 px + 2 px offset); never `outline: none` without a replacement.
 - Whole app usable with the keyboard; logical tab order; dialogs trap focus and return it on close.
@@ -580,7 +582,7 @@ Required by requirements §11 ("large touch targets, labels on every field, enou
 
 Requirements §11: first load < 1 MB, later pages < 300 KB, ~3 s on 4G.
 
-- System fonts (no font download).
+- Geist Sans and Mono are self-hosted by `next/font` (variable fonts, preloaded, `font-display: swap`); no third-party font request.
 - Server Components by default; `"use client"` only for interactive pieces (forms, charts, sheets). Keep Recharts and Framer Motion out of pages that don't need them (`next/dynamic` for charts).
 - Icons imported individually (`@phosphor-icons/react/dist/ssr/Truck`), never the whole set.
 - No images in the app UI except logos (SVG) and receipt photos (lazy, compressed).
@@ -593,149 +595,18 @@ Requirements §11: first load < 1 MB, later pages < 300 KB, ~3 s on 4G.
 Reports R1–R4 use the same design language, adapted for print.
 
 - **PDF** (`@react-pdf/renderer`), A4 portrait (landscape allowed for wide tables), 18 mm margins, always light.
-- Header: County logo left, report title (`title-2` equivalent, petrol), period and "Generated DD/MM/YYYY HH:mm by <user>" in muted text. Footer: page "x of y", "Supported by GIZ" mark (once approved), data protection note when member data appears (R4 shows aggregates only).
-- Fonts: PDF uses **Helvetica** (built into PDF readers, no embedding cost) — the closest match to the system font.
+- Header: County logo left, report title (`title-2` equivalent, gray-1000), period and "Generated DD/MM/YYYY HH:mm by <user>" in muted text. Footer: page "x of y", "Supported by GIZ" mark (once approved), data protection note when member data appears (R4 shows aggregates only).
+- Fonts: PDF uses **Helvetica** (built into PDF readers, no embedding cost) — the closest built-in match to Geist Sans.
 - Tables: ink text, `muted` header fill, hairline `border` rows, numbers right-aligned, totals row bold.
 - Charts in PDFs: same indicator and material colors as §3.3 (rendered as SVG).
 - Every table/chart states its estimated share.
-- **Excel** (ExcelJS): one sheet per table, header row bold with `#E6EEF0` fill and frozen, number formats set on cells (`#,##0.00` for kg and KES, `0.0%` for rates, `dd/mm/yyyy` for dates), column widths fitted, a first "About" sheet with the report title, period, generated date/user and indicator definitions.
+- **Excel** (ExcelJS): one sheet per table, header row bold with `#F2F2F2` fill and frozen, number formats set on cells (`#,##0.00` for kg and KES, `0.0%` for rates, `dd/mm/yyyy` for dates), column widths fitted, a first "About" sheet with the report title, period, generated date/user and indicator definitions.
 
 ---
 
 ## 18. Implementation
 
-Replace the color and font parts of `src/app/globals.css` with the tokens below (keep the existing `@theme inline` mappings and add the new ones). Then remove the `Inter` / `Geist_Mono` imports from `src/app/layout.tsx`.
-
-```css
-@theme inline {
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-               "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-heading: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-
-  --color-success: var(--success);
-  --color-success-bg: var(--success-bg);
-  --color-warning: var(--warning);
-  --color-warning-bg: var(--warning-bg);
-  --color-info: var(--info);
-  --color-info-bg: var(--info-bg);
-  --color-indicator-received: var(--indicator-received);
-  --color-indicator-recovered: var(--indicator-recovered);
-  --color-indicator-sold: var(--indicator-sold);
-  --color-indicator-disposed: var(--indicator-disposed);
-  --color-indicator-payments: var(--indicator-payments);
-  /* existing shadcn mappings stay as they are */
-}
-
-:root {
-  --radius: 0.75rem;
-
-  --background: #F4F7F8;
-  --foreground: #153743;
-  --card: #FFFFFF;
-  --card-foreground: #153743;
-  --popover: #FFFFFF;
-  --popover-foreground: #153743;
-  --primary: #146269;
-  --primary-foreground: #FFFFFF;
-  --secondary: #E0EEF3;
-  --secondary-foreground: #146269;
-  --muted: #E6EEF0;
-  --muted-foreground: #4F6B79;
-  --accent: #F2FFC7;
-  --accent-foreground: #153743;
-  --destructive: #C80F0F;
-  --border: #D5DDE2;
-  --input: #D5DDE2;
-  --ring: #146269;
-
-  --success: #587C12;   --success-bg: #F2FFC7;
-  --warning: #A85D0D;   --warning-bg: #FFF7D6;
-  --info: #0072AB;      --info-bg: #E0F6FE;
-
-  --indicator-received: #146269;
-  --indicator-recovered: #587C12;
-  --indicator-sold: #0072AB;
-  --indicator-disposed: #5A7A8B;
-  --indicator-payments: #894AC9;
-
-  /* material groups: chart-1..7 */
-  --chart-1: #94B91B; /* organic  */
-  --chart-2: #DD7913; /* paper    */
-  --chart-3: #0072AB; /* plastics */
-  --chart-4: #146269; /* glass    */
-  --chart-5: #5A7A8B; /* metals   */
-  --chart-6: #894AC9; /* other    */
-  --chart-7: #153743; /* residual */
-
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #153743;
-  --sidebar-primary: #146269;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #E0EEF3;
-  --sidebar-accent-foreground: #146269;
-  --sidebar-border: #D5DDE2;
-  --sidebar-ring: #146269;
-}
-
-.dark {
-  --background: #0B1D24;
-  --foreground: #E6EEF0;
-  --card: #132A33;
-  --card-foreground: #E6EEF0;
-  --popover: #1B3640;
-  --popover-foreground: #E6EEF0;
-  --primary: #4FB0B8;
-  --primary-foreground: #0B1D24;
-  --secondary: #1B3640;
-  --secondary-foreground: #BCE3ED;
-  --muted: #1B3640;
-  --muted-foreground: #AABDC8;
-  --accent: #2B3A10;
-  --accent-foreground: #BAE23A;
-  --destructive: #F07272;
-  --border: #2A4753;
-  --input: #2A4753;
-  --ring: #BAE23A;
-
-  --success: #BAE23A;   --success-bg: #22300B;
-  --warning: #FDC400;   --warning-bg: #3A2C05;
-  --info: #84DCFC;      --info-bg: #0B2C3D;
-
-  --indicator-received: #4FB0B8;
-  --indicator-recovered: #BAE23A;
-  --indicator-sold: #84DCFC;
-  --indicator-disposed: #AABDC8;
-  --indicator-payments: #BC81F2;
-
-  --chart-1: #BAE23A;
-  --chart-2: #FDC400;
-  --chart-3: #84DCFC;
-  --chart-4: #4FB0B8;
-  --chart-5: #AABDC8;
-  --chart-6: #BC81F2;
-  --chart-7: #D5DDE2;
-
-  --sidebar: #132A33;
-  --sidebar-foreground: #E6EEF0;
-  --sidebar-primary: #4FB0B8;
-  --sidebar-primary-foreground: #0B1D24;
-  --sidebar-accent: #1B3640;
-  --sidebar-accent-foreground: #BCE3ED;
-  --sidebar-border: #2A4753;
-  --sidebar-ring: #BAE23A;
-}
-
-@layer base {
-  html {
-    font-family: var(--font-sans);
-    font-optical-sizing: auto;
-    -webkit-text-size-adjust: 100%;
-  }
-  body { @apply bg-background text-foreground; }
-  * { @apply border-border outline-ring/50; }
-}
-```
+`src/app/globals.css` holds every token in this file (the source of truth for exact values; §3–§6 explain them). Fonts are loaded in `src/app/layout.tsx` from the `geist` package (§4.1). The shadcn components in `src/components/ui/` use the radius scale in §5.3 (controls `rounded-md`, surfaces `rounded-xl`).
 
 - Shared formatting helpers: `src/lib/format.ts` (§10.1).
 - Shared app components: `weight-input`, `money-input`, `method-toggle` (weighed/estimated), `kpi-tile`, `record-list` (table + row cards), `filter-bar`, `export-menu`, `empty-state`, `page-header`, `bottom-tab-bar`.

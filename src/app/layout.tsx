@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next"
 
+import { GeistMono } from "geist/font/mono"
+import { GeistSans } from "geist/font/sans"
+
 import "./globals.css"
 import { ThemeProvider } from "../components/theme-provider"
 import { Providers } from "@/components/providers"
 
-// Fonts: system font stack from globals.css (DESIGN.md §4.1) — nothing downloaded.
+// Fonts: Geist Sans + Geist Mono, self-hosted by next/font (DESIGN.md §4.1).
 
 export const metadata: Metadata = {
   title: "Waste Records – Taita Taveta",
@@ -13,8 +16,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f7f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1d24" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 }
 
@@ -24,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="antialiased">
+    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}>
       <body>
         <Providers>
           <ThemeProvider>{children}</ThemeProvider>

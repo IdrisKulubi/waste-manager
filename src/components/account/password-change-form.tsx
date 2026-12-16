@@ -37,7 +37,7 @@ export function PasswordChangeForm({ forced = false }: { forced?: boolean }) {
         {(a11y) => <PasswordInput {...a11y} name="confirmPassword" autoComplete="new-password" required />}
       </FormField>
 
-      <Button type="submit" disabled={pending} className="h-12 w-full rounded-xl text-body font-semibold sm:w-auto sm:px-6">
+      <Button type="submit" disabled={pending} className="h-11 sm:h-10 w-full rounded-md text-subhead font-medium sm:w-auto sm:px-6">
         {pending && <SpinnerGapIcon className="size-5 animate-spin" aria-hidden />}
         {forced ? "Save and continue" : "Change password"}
       </Button>

@@ -33,7 +33,7 @@ export function AccountActions({
   }
 
   const buttonClass =
-    "inline-flex h-11 items-center rounded-xl border px-4 text-callout font-medium outline-none hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-50"
+    "inline-flex h-11 sm:h-10 items-center rounded-md border px-4 text-callout font-medium outline-none hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-50"
 
   return (
     <div className="space-y-4">
