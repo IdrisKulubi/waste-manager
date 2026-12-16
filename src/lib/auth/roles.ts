@@ -45,6 +45,8 @@ export const ROUTE_ACCESS: ReadonlyArray<{ prefix: string; roles: readonly AppRo
   { prefix: "/more", roles: ALL },
   { prefix: "/change-password", roles: ALL },
   { prefix: "/dashboard", roles: ["sys_admin", "county_officer", "mrf_supervisor", "coop_admin", "viewer"] },
+  // §3.1: County dashboard for the County and the site supervisor; cooperative dashboard for the cooperative (County officers and viewers: aggregates only).
+  { prefix: "/dashboard/cooperative", roles: ["sys_admin", "county_officer", "coop_admin", "viewer"] },
   { prefix: "/record", roles: ["data_clerk", "mrf_supervisor", "sys_admin"] },
   { prefix: "/trips", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"] },
   { prefix: "/trips/new", roles: ["data_clerk", "mrf_supervisor", "sys_admin"] },

@@ -16,6 +16,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx db/seed.ts",
+    "db:fixture": "tsx db/load-fixture.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "email:dev": "email dev --dir src/components/emails --port 3001"
@@ -57,6 +58,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@next/env": "^16.4.6",
     "@playwright/test": "^1.66.0",
     "@react-email/ui": "^6.11.20",
