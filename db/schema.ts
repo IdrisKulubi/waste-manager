@@ -2,11 +2,14 @@ import { sql } from "drizzle-orm"
 import {
   bigserial,
   boolean,
+  check,
   index,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -41,8 +44,154 @@ export const auditActionEnum = pgEnum("audit_action", [
   "export",
 ])
 
+/** Site types (requirements §6.1). */
+export const siteTypeEnum = pgEnum("site_type", ["mrf", "dumpsite", "collection_point", "office"])
+
+/** Material groups: drive chart colours and report totals (DESIGN.md §3.3). */
+export const materialGroupEnum = pgEnum("material_group", [
+  "organic",
+  "paper",
+  "plastics",
+  "glass",
+  "metals",
+  "other",
+  "residual",
+])
+
+export const vehicleTypeEnum = pgEnum("vehicle_type", ["truck", "tractor", "tuk_tuk", "handcart", "other"])
+export const vehicleOwnerEnum = pgEnum("vehicle_owner", ["county", "cbo", "private", "cooperative"])
+export const buyerTypeEnum = pgEnum("buyer_type", ["recycler", "aggregator", "pro", "composter", "other"])
+
 /** Timestamps are always stored with time zone; shown in Africa/Nairobi. */
 const tstz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" })
+
+/** Columns every reference table has: soft on/off switch and who changed it when (ADM-06). */
+const referenceColumns = () => ({
+  active: boolean("active").notNull().default(true),
+  createdAt: tstz("created_at").notNull().defaultNow(),
+  updatedAt: tstz("updated_at").notNull().defaultNow(),
+  createdById: uuid("created_by_id"),
+  updatedById: uuid("updated_by_id"),
+})
+
+/* ------------------------------------------------------------------ */
+/* Reference data (requirements §6.1, ADM-06)                          */
+/* Rows are never hard-deleted once used: every FK to them is RESTRICT. */
+/* ------------------------------------------------------------------ */
+
+export const subCounty = pgTable(
+  "sub_county",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    ...referenceColumns(),
+  },
+  (t) => [uniqueIndex("sub_county_name_uq").on(sql`lower(${t.name})`)]
+)
+
+export const ward = pgTable(
+  "ward",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    subCountyId: uuid("sub_county_id")
+      .notNull()
+      .references(() => subCounty.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    ...referenceColumns(),
+  },
+  (t) => [uniqueIndex("ward_name_uq").on(t.subCountyId, sql`lower(${t.name})`)]
+)
+
+export const site = pgTable(
+  "site",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    type: siteTypeEnum("type").notNull(),
+    /** Optional for now: the seeded sites' sub-counties are not confirmed yet (decision 16 Dec 2026). */
+    subCountyId: uuid("sub_county_id").references(() => subCounty.id, { onDelete: "restrict" }),
+    wardId: uuid("ward_id").references(() => ward.id, { onDelete: "restrict" }),
+    gpsLat: numeric("gps_lat", { precision: 9, scale: 6 }),
+    gpsLng: numeric("gps_lng", { precision: 9, scale: 6 }),
+    ...referenceColumns(),
+  },
+  (t) => [
+    uniqueIndex("site_name_uq").on(sql`lower(${t.name})`),
+    check("site_gps_lat_ck", sql`${t.gpsLat} is null or ${t.gpsLat} between -90 and 90`),
+    check("site_gps_lng_ck", sql`${t.gpsLng} is null or ${t.gpsLng} between -180 and 180`),
+    check("site_gps_pair_ck", sql`(${t.gpsLat} is null) = (${t.gpsLng} is null)`),
+  ]
+)
+
+export const materialCategory = pgTable(
+  "material_category",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Short upper-case code, e.g. PET. */
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    nameSw: text("name_sw"),
+    group: materialGroupEnum("group").notNull(),
+    isRecyclable: boolean("is_recyclable").notNull().default(true),
+    isOrganic: boolean("is_organic").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...referenceColumns(),
+  },
+  (t) => [uniqueIndex("material_category_code_uq").on(t.code), index("material_category_sort_idx").on(t.sortOrder)]
+)
+
+export const vehicle = pgTable(
+  "vehicle",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Stored upper-case without spaces, e.g. KBZ123A; shown as "KBZ 123A". */
+    registration: text("registration").notNull(),
+    type: vehicleTypeEnum("type").notNull(),
+    owner: vehicleOwnerEnum("owner").notNull(),
+    capacityKg: numeric("capacity_kg", { precision: 12, scale: 2 }),
+    ...referenceColumns(),
+  },
+  (t) => [
+    uniqueIndex("vehicle_registration_uq").on(t.registration),
+    check("vehicle_capacity_ck", sql`${t.capacityKg} is null or ${t.capacityKg} > 0`),
+  ]
+)
+
+export const buyer = pgTable(
+  "buyer",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    type: buyerTypeEnum("type").notNull(),
+    contactPerson: text("contact_person"),
+    /** E.164 (§7.1). */
+    phone: text("phone"),
+    kraPin: text("kra_pin"),
+    ...referenceColumns(),
+  },
+  (t) => [uniqueIndex("buyer_name_uq").on(sql`lower(${t.name})`)]
+)
+
+/** Which materials a buyer takes (M2M). */
+export const buyerMaterial = pgTable(
+  "buyer_material",
+  {
+    buyerId: uuid("buyer_id")
+      .notNull()
+      .references(() => buyer.id, { onDelete: "cascade" }),
+    materialId: uuid("material_id")
+      .notNull()
+      .references(() => materialCategory.id, { onDelete: "restrict" }),
+  },
+  (t) => [primaryKey({ columns: [t.buyerId, t.materialId] })]
+)
+
+export type SubCountyRow = typeof subCounty.$inferSelect
+export type WardRow = typeof ward.$inferSelect
+export type SiteRow = typeof site.$inferSelect
+export type MaterialCategoryRow = typeof materialCategory.$inferSelect
+export type VehicleRow = typeof vehicle.$inferSelect
+export type BuyerRow = typeof buyer.$inferSelect
 
 /* ------------------------------------------------------------------ */
 /* Users (ADM-01 … ADM-05, ADM-09)                                     */
@@ -60,7 +209,8 @@ export const appUser = pgTable(
     email: text("email"),
     passwordHash: text("password_hash").notNull(),
     role: appRoleEnum("role").notNull(),
-    // site_id (FK → site) is added in P2.
+    /** Required for site-bound roles, empty for the others (ADM-03). */
+    siteId: uuid("site_id").references(() => site.id, { onDelete: "restrict" }),
     isActive: boolean("is_active").notNull().default(true),
     mustChangePassword: boolean("must_change_password").notNull().default(true),
     failedLoginCount: integer("failed_login_count").notNull().default(0),
@@ -77,6 +227,12 @@ export const appUser = pgTable(
     uniqueIndex("app_user_phone_uq").on(t.phone),
     uniqueIndex("app_user_email_uq").on(sql`lower(${t.email})`),
     index("app_user_role_idx").on(t.role),
+    /*
+     * Only site-bound roles may have a site. The other half (site-bound roles MUST have
+     * one) is enforced by the app now and becomes a DB check once every existing
+     * clerk/supervisor has a site (see PROGRESS.md P2).
+     */
+    check("app_user_site_role_ck", sql`${t.siteId} is null or ${t.role} in ('mrf_supervisor', 'data_clerk')`),
   ]
 )
 

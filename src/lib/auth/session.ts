@@ -40,6 +40,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       role: appUser.role,
       isActive: appUser.isActive,
       mustChangePassword: appUser.mustChangePassword,
+      siteId: appUser.siteId,
     })
     .from(appUser)
     .where(eq(appUser.id, id))
@@ -54,7 +55,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     phone: row.phone,
     role: row.role,
     mustChangePassword: row.mustChangePassword,
-    siteId: null, // P2: read appUser.siteId
+    // Read fresh on every request, so a site change applies at once (not when the token expires).
+    siteId: row.siteId,
   }
 })
 

@@ -9,6 +9,8 @@ const MATRIX: Record<string, Record<AppRole, boolean>> = {
   "/admin/users": { sys_admin: true, county_officer: false, mrf_supervisor: false, data_clerk: false, coop_admin: false, viewer: false },
   "/admin/users/new": { sys_admin: true, county_officer: false, mrf_supervisor: false, data_clerk: false, coop_admin: false, viewer: false },
   "/admin/audit": { sys_admin: true, county_officer: false, mrf_supervisor: false, data_clerk: false, coop_admin: false, viewer: false },
+  "/admin/reference": { sys_admin: true, county_officer: false, mrf_supervisor: false, data_clerk: false, coop_admin: false, viewer: false },
+  "/admin/reference/sites": { sys_admin: true, county_officer: false, mrf_supervisor: false, data_clerk: false, coop_admin: false, viewer: false },
   "/dashboard": { sys_admin: true, county_officer: true, mrf_supervisor: true, data_clerk: false, coop_admin: true, viewer: true },
   "/record": { sys_admin: true, county_officer: false, mrf_supervisor: true, data_clerk: true, coop_admin: false, viewer: false },
   "/account": { sys_admin: true, county_officer: true, mrf_supervisor: true, data_clerk: true, coop_admin: true, viewer: true },

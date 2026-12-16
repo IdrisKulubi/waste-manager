@@ -1,10 +1,11 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
 import { SpinnerGapIcon } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 import { FormField, FormMessage, SelectInput, TextInput } from "@/components/forms/form-field"
 import { APP_ROLES, ROLE_LABELS, isSiteBound } from "@/lib/auth/roles"
+import type { PickOption } from "@/lib/reference/queries"
 import type { UserFormState } from "@/lib/users/validation"
 import { TemporaryPassword } from "./temporary-password"
 
@@ -16,6 +17,7 @@ export interface UserFormDefaults {
   phone: string
   email: string
   role: string
+  siteId: string
 }
 
 export function UserForm({
@@ -24,7 +26,9 @@ export function UserForm({
   mode,
   onCancel,
   onAddAnother,
+  siteOptions,
 }: {
+  siteOptions: PickOption[]
   action: Action
   defaults: UserFormDefaults
   mode: "create" | "edit"
@@ -34,6 +38,9 @@ export function UserForm({
   const [state, formAction, pending] = useActionState<UserFormState | null, FormData>(action, null)
   const errors = state?.fieldErrors ?? {}
   const values = state?.values ?? defaults
+  // Role is controlled so the site picker appears as soon as a site-bound role is chosen.
+  const [role, setRole] = useState(values.role)
+  const needsSite = isSiteBound(role as Parameters<typeof isSiteBound>[0])
 
   if (mode === "create" && state?.ok && state.temporaryPassword) {
     return (
@@ -86,11 +93,11 @@ export function UserForm({
       <FormField
         id="role"
         label="Role"
-        hint="Clerks and MRF supervisors get one site once sites are set up."
+        hint="Clerks and MRF supervisors work at one site."
         error={errors.role}
       >
         {(a11y) => (
-          <SelectInput {...a11y} name="role" defaultValue={values.role} required>
+          <SelectInput {...a11y} name="role" value={role} onChange={(e) => setRole(e.target.value)} required>
             <option value="" disabled>
               Choose a role
             </option>
@@ -103,6 +110,21 @@ export function UserForm({
           </SelectInput>
         )}
       </FormField>
+
+      {needsSite && (
+        <FormField id="siteId" label="Site" hint={siteOptions.length ? undefined : "No sites yet: add one under Reference lists → Sites."} error={errors.siteId}>
+          {(a11y) => (
+            <SelectInput {...a11y} name="siteId" defaultValue={values.siteId ?? ""} required>
+              <option value="">Choose a site</option>
+              {siteOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </SelectInput>
+          )}
+        </FormField>
+      )}
       </div>
 
       <div className="flex flex-row-reverse flex-wrap gap-3 border-t pt-4">

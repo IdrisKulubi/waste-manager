@@ -103,7 +103,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
             username: user.username,
             role: user.role,
             mustChangePassword: user.mustChangePassword,
-            siteId: null, // P2 adds user.site_id
+            siteId: user.siteId ?? null,
           }
         }
 
@@ -149,6 +149,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
             fullName: appUser.fullName,
             role: appUser.role,
             mustChangePassword: appUser.mustChangePassword,
+            siteId: appUser.siteId,
           })
           .from(appUser)
           .where(eq(appUser.id, token.sub))
@@ -158,6 +159,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
           token.name = fresh.fullName
           token.role = fresh.role
           token.mustChangePassword = fresh.mustChangePassword
+          token.siteId = fresh.siteId
         }
       }
       return token

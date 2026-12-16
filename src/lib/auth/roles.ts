@@ -49,6 +49,7 @@ export const ROUTE_ACCESS: ReadonlyArray<{ prefix: string; roles: readonly AppRo
   { prefix: "/admin", roles: ["sys_admin"] },
   { prefix: "/admin/users", roles: ["sys_admin"] },
   { prefix: "/admin/audit", roles: ["sys_admin"] },
+  { prefix: "/admin/reference", roles: ["sys_admin"] },
 ]
 
 /** Roles allowed for a path, or null if the path is not in the table. */

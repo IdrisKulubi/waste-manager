@@ -1,8 +1,9 @@
 import { and, asc, eq, ilike, or, type SQL } from "drizzle-orm"
 import db from "@/db/drizzle"
-import { appUser } from "@/db/schema"
+import { appUser, site } from "@/db/schema"
 import { APP_ROLES, isAppRole, ROLE_LABELS } from "@/lib/auth/roles"
 import { requireRole } from "@/lib/auth/session"
+import { loadSiteOptions } from "@/lib/reference/queries"
 import { UsersList } from "./users-list"
 
 export const metadata = { title: "Users – Waste Records" }
@@ -37,14 +38,19 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
       phone: appUser.phone,
       email: appUser.email,
       role: appUser.role,
+      siteId: appUser.siteId,
+      siteName: site.name,
       isActive: appUser.isActive,
       mustChangePassword: appUser.mustChangePassword,
       lockedUntil: appUser.lockedUntil,
       lastLogin: appUser.lastLogin,
     })
     .from(appUser)
+    .leftJoin(site, eq(site.id, appUser.siteId))
     .where(and(...filters))
     .orderBy(asc(appUser.fullName))
+
+  const siteOptions = await loadSiteOptions()
 
   return (
     <div className="space-y-4">
@@ -75,7 +81,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
         </button>
       </form>
 
-      <UsersList users={users} currentUserId={admin.id} />
+      <UsersList users={users} currentUserId={admin.id} siteOptions={siteOptions} />
     </div>
   )
 }

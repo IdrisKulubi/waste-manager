@@ -59,7 +59,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "records", label: "All records", href: "/records", icon: "records", section: "Insight", roles: ["county_officer", "sys_admin"], ready: false },
   { key: "lists", label: "Lists", href: "/lists", icon: "lists", section: "Admin", roles: ["mrf_supervisor"], ready: false },
   { key: "users", label: "Users", href: "/admin/users", icon: "users", section: "Admin", roles: ["sys_admin"], ready: true },
-  { key: "reference", label: "Reference lists", href: "/admin/reference", icon: "reference", section: "Admin", roles: ["sys_admin"], ready: false },
+  { key: "reference", label: "Reference lists", href: "/admin/reference", icon: "reference", section: "Admin", roles: ["sys_admin"], ready: true },
   { key: "audit", label: "Audit log", href: "/admin/audit", icon: "audit", section: "Admin", roles: ["sys_admin"], ready: true },
 ]
 

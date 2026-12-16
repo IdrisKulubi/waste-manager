@@ -5,7 +5,8 @@ import { useState } from "react"
 import { PlusIcon } from "@phosphor-icons/react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { createUser, updateUser } from "@/lib/actions/users"
-import { ROLE_LABELS, type AppRole } from "@/lib/auth/roles"
+import { isSiteBound, ROLE_LABELS, type AppRole } from "@/lib/auth/roles"
+import type { PickOption } from "@/lib/reference/queries"
 import { formatDateTime } from "@/lib/format"
 import { AccountActions } from "./account-actions"
 import { UserForm } from "./user-form"
@@ -18,16 +19,26 @@ export interface UserListItem {
   phone: string | null
   email: string | null
   role: AppRole
+  siteId: string | null
+  siteName: string | null
   isActive: boolean
   mustChangePassword: boolean
   lockedUntil: Date | null
   lastLogin: Date | null
 }
 
-const EMPTY = { username: "", fullName: "", phone: "", email: "", role: "" }
+const EMPTY = { username: "", fullName: "", phone: "", email: "", role: "", siteId: "" }
 
 /** User list; clicking a user (or "Add user") opens the form in a pop-up on this page. */
-export function UsersList({ users, currentUserId }: { users: UserListItem[]; currentUserId: string }) {
+export function UsersList({
+  users,
+  currentUserId,
+  siteOptions,
+}: {
+  users: UserListItem[]
+  currentUserId: string
+  siteOptions: PickOption[]
+}) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const [addKey, setAddKey] = useState(0)
@@ -73,7 +84,11 @@ export function UsersList({ users, currentUserId }: { users: UserListItem[]; cur
                     {u.phone ? ` · ${u.phone}` : ""}
                   </span>
                 </span>
-                <span className="text-callout">{ROLE_LABELS[u.role]}</span>
+                <span className="min-w-0 text-callout">
+                  {ROLE_LABELS[u.role]}
+                  {u.siteName && <span className="block truncate text-footnote text-muted-foreground">{u.siteName}</span>}
+                  {isSiteBound(u.role) && !u.siteId && <span className="block text-footnote text-warning">No site yet</span>}
+                </span>
                 <span className="text-footnote text-muted-foreground">
                   Last sign-in: {u.lastLogin ? formatDateTime(u.lastLogin) : "never"}
                 </span>
@@ -99,7 +114,8 @@ export function UsersList({ users, currentUserId }: { users: UserListItem[]; cur
                   />
                 </div>
                 <DialogDescription className="text-footnote">
-                  {ROLE_LABELS[selected.role]} · Last sign-in:{" "}
+                  {ROLE_LABELS[selected.role]}
+                  {selected.siteName ? ` at ${selected.siteName}` : ""} · Last sign-in:{" "}
                   {selected.lastLogin ? formatDateTime(selected.lastLogin) : "never"}
                   {isLocked(selected) && selected.lockedUntil
                     ? ` · Locked until ${formatDateTime(selected.lockedUntil)}`
@@ -108,6 +124,7 @@ export function UsersList({ users, currentUserId }: { users: UserListItem[]; cur
               </DialogHeader>
 
               <UserForm
+                siteOptions={siteOptions}
                 key={selected.id}
                 action={updateUser.bind(null, selected.id)}
                 mode="edit"
@@ -118,6 +135,7 @@ export function UsersList({ users, currentUserId }: { users: UserListItem[]; cur
                   phone: selected.phone ?? "",
                   email: selected.email ?? "",
                   role: selected.role,
+                  siteId: selected.siteId ?? "",
                 }}
               />
 
@@ -154,6 +172,7 @@ export function UsersList({ users, currentUserId }: { users: UserListItem[]; cur
             </DialogDescription>
           </DialogHeader>
           <UserForm
+                siteOptions={siteOptions}
             key={addKey}
             action={createUser}
             mode="create"

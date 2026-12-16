@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs"
 import { and, eq, ne, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import db from "@/db/drizzle"
-import { appUser, type AppUserRow } from "@/db/schema"
+import { appUser, site, type AppUserRow } from "@/db/schema"
 import { audit } from "@/lib/audit"
 import { BCRYPT_COST, generateTemporaryPassword } from "@/lib/auth/credentials"
 import { requireRole } from "@/lib/auth/session"
@@ -21,7 +21,7 @@ import {
  * Every write runs in one transaction with its audit entry (ADM-07).
  */
 
-const FIELDS = ["username", "fullName", "phone", "email", "role"] as const
+const FIELDS = ["username", "fullName", "phone", "email", "role", "siteId"] as const
 
 /** Fields safe to show in the audit log (no password hash). */
 function auditable(row: AppUserRow): Omit<AppUserRow, "passwordHash"> {
@@ -58,6 +58,16 @@ async function otherActiveAdmins(exceptId: string): Promise<number> {
   return count
 }
 
+/** The chosen site must exist and be active (keeping an already-assigned deactivated site is allowed). */
+async function checkSite(siteId: string | null, currentSiteId: string | null): Promise<string | null> {
+  if (!siteId || siteId === currentSiteId) return null
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(siteId)) return "Choose a site from the list."
+  const [row] = await db.select({ active: site.active }).from(site).where(eq(site.id, siteId)).limit(1)
+  if (!row) return "Choose a site from the list."
+  if (!row.active) return "This site is deactivated. Choose an active site."
+  return null
+}
+
 export async function createUser(_prev: UserFormState | null, formData: FormData): Promise<UserFormState> {
   const admin = await requireRole("sys_admin")
   const values = formValues(formData, FIELDS)
@@ -66,6 +76,8 @@ export async function createUser(_prev: UserFormState | null, formData: FormData
 
   const duplicate = await duplicateField(parsed.data)
   if (duplicate) return { ok: false, fieldErrors: duplicate, values }
+  const siteProblem = await checkSite(parsed.data.siteId, null)
+  if (siteProblem) return { ok: false, fieldErrors: { siteId: siteProblem }, values }
 
   const temporaryPassword = generateTemporaryPassword()
   const passwordHash = await bcrypt.hash(temporaryPassword, BCRYPT_COST)
@@ -109,10 +121,16 @@ export async function updateUser(
 
   const duplicate = await duplicateField(parsed.data, userId)
   if (duplicate) return { ok: false, fieldErrors: duplicate, values }
+  const siteProblem = await checkSite(parsed.data.siteId, before.siteId)
+  if (siteProblem) return { ok: false, fieldErrors: { siteId: siteProblem }, values }
 
   if (before.role === "sys_admin" && parsed.data.role !== "sys_admin" && (await otherActiveAdmins(userId)) === 0) {
     return { ok: false, fieldErrors: { role: "This is the only active system administrator. Make someone else an administrator first." }, values }
   }
+
+  // Nothing changed: no write and no empty audit entry.
+  const unchanged = FIELDS.every((f) => (before[f] ?? null) === (parsed.data[f] ?? null))
+  if (unchanged) return { ok: true, message: "No changes to save.", values }
 
   await db.transaction(async (tx) => {
     const [after] = await tx

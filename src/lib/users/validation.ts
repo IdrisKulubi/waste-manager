@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { APP_ROLES } from "@/lib/auth/roles"
+import { APP_ROLES, isSiteBound } from "@/lib/auth/roles"
 import { normalizePhone, normalizeUsername, USERNAME_RE } from "@/lib/auth/credentials"
 
 /** Shared by the user forms (client) and the server actions (server). */
@@ -38,7 +38,15 @@ export const userFieldsSchema = z.object({
     return email
   }),
   role: z.enum(APP_ROLES, { errorMap: () => ({ message: "Choose a role." }) }),
+  siteId: optionalText,
 })
+  // ADM-03: site-bound roles have exactly one site; the others have none.
+  .superRefine((v, ctx) => {
+    if (isSiteBound(v.role) && !v.siteId) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["siteId"], message: "Choose the site this person works at." })
+    }
+  })
+  .transform((v) => ({ ...v, siteId: isSiteBound(v.role) ? (v.siteId ?? null) : null }))
 
 export type UserFields = z.infer<typeof userFieldsSchema>
 
