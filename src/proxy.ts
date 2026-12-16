@@ -30,6 +30,9 @@ export async function proxy(request: NextRequest) {
   }
   const user = session?.user
 
+  // Development-only design pages (/dev/...): never public in production (the pages 404 there too).
+  if (process.env.NODE_ENV === "development" && pathname.startsWith("/dev/")) return NextResponse.next()
+
   if (PUBLIC_PATHS.has(pathname)) {
     if (user?.id) {
       const target = user.mustChangePassword

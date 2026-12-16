@@ -65,6 +65,10 @@
     --color-indicator-payments: var(--indicator-payments);
     --color-chart-7: var(--chart-7);
     --color-border-strong: var(--border-strong);
+    --color-toast-info: var(--toast-info);
+    --color-toast-success: var(--toast-success);
+    --color-toast-warning: var(--toast-warning);
+    --color-toast-danger: var(--toast-danger);
     --color-link: var(--link);
     --color-chart-6: var(--chart-6);
 
@@ -135,6 +139,12 @@
     --border-strong: #c9c9c9;        /* gray-500: hover border */
     --ring: #0072f5;                 /* blue-700 */
     --link: #0068d6;                 /* blue-900 */
+
+    /* Toasts (DESIGN.md §11.1): solid Geist colours, same in both themes; white text ≥ 4.5:1 */
+    --toast-info: #0072f5;           /* blue-700 */
+    --toast-success: #297a3a;        /* green-900 (light) */
+    --toast-warning: #ffb224;        /* amber-700, with dark text */
+    --toast-danger: #cb2a2f;         /* red-900 (light) */
 
     --success: #297a3a;              /* green-900 */
     --success-bg: color-mix(in oklab, #45a557 12%, transparent);

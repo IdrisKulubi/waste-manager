@@ -4,10 +4,30 @@ import * as React from "react"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "@/lib/utils"
 
-import { Button } from "@/components/ui/button"
-import { XIcon, CheckCircleIcon, InfoIcon, WarningIcon, XCircleIcon, SpinnerIcon } from "@phosphor-icons/react"
+import { XIcon, SpinnerGapIcon } from "@phosphor-icons/react"
+
+/*
+ * Toasts in Vercel's style (DESIGN.md §11.1): a solid colour card, one short message in
+ * white, and either a close button or "Dismiss" + one action. Use the `notify` helpers
+ * at the bottom of this file; don't call the Base UI manager directly.
+ */
 
 const toast = ToastPrimitive.createToastManager()
+
+export type ToastTone = "default" | "info" | "success" | "warning" | "error" | "loading"
+
+const TONE_CLASS: Record<ToastTone, string> = {
+  default: "bg-foreground text-background",
+  info: "bg-toast-info text-white",
+  success: "bg-toast-success text-white",
+  warning: "bg-toast-warning text-[#171717]",
+  error: "bg-toast-danger text-white",
+  loading: "bg-foreground text-background",
+}
+
+function toneOf(type: string | undefined): ToastTone {
+  return type && type in TONE_CLASS ? (type as ToastTone) : "default"
+}
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
   return <ToastPrimitive.Provider {...props} />
@@ -22,7 +42,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       className={cn(
-        "pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
+        "pointer-events-none fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[60] mx-auto w-auto max-w-md outline-none sm:right-6 sm:left-auto sm:mx-0 sm:w-full lg:bottom-6",
         className
       )}
       {...props}
@@ -35,7 +55,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
     <ToastPrimitive.Root
       data-slot="toast"
       className={cn(
-        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl! border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-xl shadow-lg will-change-transform outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
         "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
@@ -62,7 +82,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
     <ToastPrimitive.Content
       data-slot="toast-content"
       className={cn(
-        "flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
+        "flex h-full flex-col gap-3 overflow-hidden px-5 py-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
         className
       )}
       {...props}
@@ -74,7 +94,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
-      className={cn("text-sm font-medium", className)}
+      className={cn("text-callout font-medium text-pretty", className)}
       {...props}
     />
   )
@@ -87,114 +107,70 @@ function ToastDescription({
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-footnote opacity-85", className)}
       {...props}
     />
   )
 }
 
-function ToastAction({
-  className,
-  render = <Button variant="outline" size="sm" />,
-  ...props
-}: ToastPrimitive.Action.Props) {
+function ToastAction({ className, ...props }: ToastPrimitive.Action.Props) {
   return (
     <ToastPrimitive.Action
       data-slot="toast-action"
-      render={render}
-      className={cn("shrink-0", className)}
+      className={cn(
+        "inline-flex h-9 shrink-0 items-center rounded-md bg-white/90 px-3 text-subhead text-[#171717] outline-none hover:bg-white focus-visible:ring-3 focus-visible:ring-white/50",
+        className
+      )}
       {...props}
     />
   )
 }
 
-function ToastClose({
-  className,
-  children,
-  render = <Button variant="ghost" size="icon-sm" />,
-  ...props
-}: ToastPrimitive.Close.Props) {
+/** Close: an X when the toast has no action, "Dismiss" next to an action. */
+function ToastClose({ className, children, ...props }: ToastPrimitive.Close.Props) {
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      aria-label="Close toast"
-      render={render}
+      aria-label={children ? undefined : "Close"}
       className={cn(
-        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
+        "inline-flex shrink-0 items-center justify-center rounded-md outline-none focus-visible:ring-3 focus-visible:ring-current/40",
+        children ? "h-9 px-2 text-subhead hover:underline" : "size-8 -mr-1.5 opacity-90 hover:bg-current/15 hover:opacity-100",
         className
       )}
       {...props}
     >
-      {children ?? (
-        <XIcon aria-hidden="true" />
-      )}
+      {children ?? <XIcon className="size-5" aria-hidden="true" />}
     </ToastPrimitive.Close>
-  )
-}
-
-function ToastIcon({ type }: { type: string | undefined }) {
-  let icon: React.ReactNode = null
-
-  if (type === "success") {
-    icon = (
-      <CheckCircleIcon aria-hidden="true" />
-    )
-  }
-
-  if (type === "info") {
-    icon = (
-      <InfoIcon aria-hidden="true" />
-    )
-  }
-
-  if (type === "warning") {
-    icon = (
-      <WarningIcon aria-hidden="true" />
-    )
-  }
-
-  if (type === "error") {
-    icon = (
-      <XCircleIcon className="text-destructive" aria-hidden="true" />
-    )
-  }
-
-  if (type === "loading") {
-    icon = (
-      <SpinnerIcon className="animate-spin" aria-hidden="true" />
-    )
-  }
-
-  if (!icon) {
-    return null
-  }
-
-  return (
-    <span
-      data-slot="toast-icon"
-      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
-    >
-      {icon}
-    </span>
   )
 }
 
 function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager()
 
-  return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem}>
-      <ToastContent>
-        <ToastIcon type={toastItem.type} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <ToastTitle />
-          <ToastDescription />
-        </div>
-        <ToastAction />
-        <ToastClose />
-      </ToastContent>
-    </Toast>
-  ))
+  return toasts.map((t) => {
+    const tone = toneOf(t.type)
+    const hasAction = Boolean(t.actionProps)
+    return (
+      <Toast key={t.id} toast={t} className={TONE_CLASS[tone]}>
+        <ToastContent>
+          <div className="flex items-start gap-3">
+            {tone === "loading" && <SpinnerGapIcon className="mt-0.5 size-5 shrink-0 animate-spin" aria-hidden="true" />}
+            <div className="flex min-w-0 flex-1 flex-col gap-1 py-1">
+              <ToastTitle />
+              {t.description ? <ToastDescription /> : null}
+            </div>
+            {!hasAction && tone !== "loading" && <ToastClose />}
+          </div>
+          {hasAction && (
+            <div className="flex items-center justify-end gap-3">
+              <ToastClose>Dismiss</ToastClose>
+              <ToastAction />
+            </div>
+          )}
+        </ToastContent>
+      </Toast>
+    )
+  })
 }
 
 function Toaster({
@@ -213,6 +189,41 @@ function Toaster({
     </ToastProvider>
   )
 }
+
+interface NotifyOptions {
+  description?: string
+  /** One button, e.g. { label: "Undo", onClick }. Adds "Dismiss" next to it. */
+  action?: { label: string; onClick: () => void }
+  /** ms; default 4000 (6000 with an action, 0 = stays until closed). */
+  timeout?: number
+}
+
+function show(tone: ToastTone, message: string, opts: NotifyOptions = {}): string {
+  return toast.add({
+    title: message,
+    description: opts.description,
+    type: tone === "default" ? undefined : tone,
+    priority: tone === "error" || tone === "warning" ? "high" : "low",
+    timeout: opts.timeout ?? (tone === "loading" ? 0 : opts.action ? 6000 : 4000),
+    actionProps: opts.action ? { children: opts.action.label, onClick: opts.action.onClick } : undefined,
+  })
+}
+
+/**
+ * Show a toast. Colours: default (black/white), info (blue), success (green),
+ * warning (amber), error (red). Keep the message short: "Ward added."
+ */
+export const notify = Object.assign((message: string, opts?: NotifyOptions) => show("default", message, opts), {
+  info: (message: string, opts?: NotifyOptions) => show("info", message, opts),
+  success: (message: string, opts?: NotifyOptions) => show("success", message, opts),
+  warning: (message: string, opts?: NotifyOptions) => show("warning", message, opts),
+  error: (message: string, opts?: NotifyOptions) => show("error", message, opts),
+  loading: (message: string, opts?: NotifyOptions) => show("loading", message, opts),
+  /** Turn a loading toast into its result. */
+  update: (id: string, tone: Exclude<ToastTone, "loading">, message: string) =>
+    toast.update(id, { title: message, type: tone === "default" ? undefined : tone, timeout: 4000 }),
+  dismiss: (id?: string) => toast.close(id),
+})
 
 const createToastManager = ToastPrimitive.createToastManager
 const useToastManager = ToastPrimitive.useToastManager

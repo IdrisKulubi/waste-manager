@@ -161,6 +161,21 @@ section > header { margin-bottom: 16px; display: grid; gap: 4px; }
 .dialog { max-width: 560px; box-shadow: var(--shadow-lg); }
 .dialog footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--border); background: var(--background); border-radius: 0 0 12px 12px; }
 
+/* Toasts (DESIGN.md §11.1) */
+.toast { display: grid; gap: 12px; width: 100%; max-width: 448px; padding: 16px 20px; border-radius: 12px; box-shadow: var(--shadow-lg); font-weight: 500; }
+.toast .top { display: flex; align-items: flex-start; gap: 12px; }
+.toast .msg-t { flex: 1; padding: 4px 0; }
+.toast .sub { display: block; font-size: .8125rem; font-weight: 400; opacity: .85; margin-top: 4px; }
+.toast .x { width: 32px; height: 32px; margin-right: -6px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 16px; cursor: pointer; }
+.toast .acts { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.toast .dismiss { background: none; border: 0; color: inherit; font: 500 .875rem var(--font-sans); cursor: pointer; }
+.toast .act { height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: #ffffffe6; color: #171717; font: 500 .875rem var(--font-sans); cursor: pointer; }
+.t-success { background: #297a3a; color: #fff; }
+.t-info { background: #0072f5; color: #fff; }
+.t-warning { background: #ffb224; color: #171717; }
+.t-error { background: #cb2a2f; color: #fff; }
+.t-default { background: var(--foreground); color: var(--background); }
+
 /* Phone frame */
 .phone { width: 360px; max-width: 100%; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--background); }
 .phone .input, .phone .btn { height: 44px; }
@@ -350,6 +365,21 @@ section > header { margin-bottom: 16px; display: grid; gap: 4px; }
         <div class="row" style="justify-content:space-between"><div class="skel" style="height:12px;width:45%"></div><div class="skel" style="height:12px;width:20%"></div></div>
         <div class="row" style="justify-content:space-between"><div class="skel" style="height:12px;width:55%"></div><div class="skel" style="height:12px;width:20%"></div></div>
       </div>
+    </div>
+  </section>
+
+  <!-- Toasts -->
+  <section>
+    <header>
+      <h2 class="title-2">Toasts</h2>
+      <p class="muted">Solid colour cards with one short message: a close X, or Dismiss + one action (DESIGN.md §11.1).</p>
+    </header>
+    <div class="grid cols-2" style="align-items:start">
+      <div class="toast t-success"><div class="top"><span class="msg-t">Ward added.</span></div><div class="acts"><button class="dismiss" type="button">Dismiss</button><button class="act" type="button">Add another</button></div></div>
+      <div class="toast t-info"><div class="top"><span class="msg-t">Reference data updated. Reload open forms to see the change.</span><button class="x" type="button" aria-label="Close">✕</button></div></div>
+      <div class="toast t-warning"><div class="top"><span class="msg-t">This trip is heavier than the truck's capacity.<span class="sub">Check the weight before the day is approved.</span></span><button class="x" type="button" aria-label="Close">✕</button></div></div>
+      <div class="toast t-error"><div class="top"><span class="msg-t">Couldn't export the report.</span></div><div class="acts"><button class="dismiss" type="button">Dismiss</button><button class="act" type="button">Try again</button></div></div>
+      <div class="toast t-default"><div class="top"><span class="msg-t">Copied to clipboard.</span><button class="x" type="button" aria-label="Close">✕</button></div></div>
     </div>
   </section>
 

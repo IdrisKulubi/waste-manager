@@ -1,9 +1,10 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
 import { SpinnerGapIcon } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
-import { FormField, FormMessage, SelectInput, TextInput } from "@/components/forms/form-field"
+import { notify } from "@/components/ui/toast"
+import { FormField, SelectInput, TextInput } from "@/components/forms/form-field"
 import { APP_ROLES, ROLE_LABELS, isSiteBound } from "@/lib/auth/roles"
 import type { PickOption } from "@/lib/reference/queries"
 import type { UserFormState } from "@/lib/users/validation"
@@ -42,6 +43,18 @@ export function UserForm({
   const [role, setRole] = useState(values.role)
   const needsSite = isSiteBound(role as Parameters<typeof isSiteBound>[0])
 
+  // Edits: close and confirm with a toast. Creates stay open to show the temporary password.
+  useEffect(() => {
+    if (!state) return
+    if (state.ok && mode === "edit") {
+      notify.success(state.message ?? "Changes saved.")
+      onCancel()
+    } else if (!state.ok && state.message && !state.fieldErrors) {
+      notify.error(state.message)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per result
+  }, [state])
+
   if (mode === "create" && state?.ok && state.temporaryPassword) {
     return (
       <div className="space-y-4">
@@ -63,8 +76,6 @@ export function UserForm({
   return (
     // key: reset the uncontrolled inputs to the returned values after a failed submit
     <form key={JSON.stringify(values)} action={formAction} className="space-y-4" noValidate>
-      {state?.ok && state.message && <FormMessage tone="success">{state.message}</FormMessage>}
-      {state && !state.ok && state.message && <FormMessage tone="error">{state.message}</FormMessage>}
 
       <div className="grid gap-4 sm:grid-cols-2">
       <FormField id="fullName" label="Full name" error={errors.fullName}>
@@ -133,7 +144,7 @@ export function UserForm({
           {mode === "create" ? "Create user" : "Save changes"}
         </Button>
         <button type="button" onClick={onCancel} className="inline-flex h-11 sm:h-10 items-center rounded-md px-4 text-callout font-medium text-primary">
-          {state?.ok ? "Close" : "Cancel"}
+          Cancel
         </button>
       </div>
     </form>

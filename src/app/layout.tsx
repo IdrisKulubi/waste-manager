@@ -6,7 +6,7 @@ import { GeistSans } from "geist/font/sans"
 import "./globals.css"
 import { ThemeProvider } from "../components/theme-provider"
 import { Providers } from "@/components/providers"
-
+import { Toaster } from "@/components/ui/toast"
 // Fonts: Geist Sans + Geist Mono, self-hosted by next/font (DESIGN.md §4.1).
 
 export const metadata: Metadata = {
@@ -32,6 +32,7 @@ export default function RootLayout({
         <Providers>
           <ThemeProvider>{children}</ThemeProvider>
         </Providers>
+        <Toaster />
       </body>
     </html>
   )

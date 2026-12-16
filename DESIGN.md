@@ -485,6 +485,24 @@ Four kinds of feedback: **status, completion, warning, error.**
 
 Toasts and alerts are announced to screen readers (`role="status"` / `role="alert"`).
 
+### 11.1 Toasts
+
+Vercel's style: a **solid colour card** (12 px radius, shadow-lg), one short message in 14 px / 500, no icon. Bottom-right on desktop; on phones full width just above the tab bar. They stack, newest in front; hover or focus fans them out; swipe to dismiss.
+
+| Tone | Colour | Text | Use |
+|---|---|---|---|
+| `success` | green-900 `#297A3A` | white | Saved, added, approved, exported |
+| `info` | blue-700 `#0072F5` | white | Neutral news ("Reload to see the change") |
+| `warning` | amber-700 `#FFB224` | gray-1000 | Done, but check something |
+| `error` | red-900 `#CB2A2F` | white | Failed actions not tied to one field |
+| default / `loading` | gray-1000 (black / white) | inverse | Small confirmations ("Copied"), progress with a spinner |
+
+- **No action:** a close **X** on the right. **With one action:** "Dismiss" (text) + the action as a light button, bottom-right (e.g. "Add another", "View trip", "Try again"). Never more than one action.
+- **Timing:** 4 s; 6 s with an action; a loading toast stays until it is updated to its result.
+- **Copy:** one sentence; past tense for results ("Ward added."); errors say what to do next.
+- **Not for:** field errors (inline under the field), warnings that need a decision (inline amber alert), anything that must be copied (temporary passwords stay in the pop-up).
+- **Code:** `notify.success("Ward added.")`, `notify.error(msg, { action: { label: "Try again", onClick } })`, `const id = notify.loading("Exporting…")` then `notify.update(id, "success", "Report exported.")`, all from `src/components/ui/toast.tsx`. Every variant can be tried at `/dev/toasts` (development only).
+
 ---
 
 ## 12. Motion

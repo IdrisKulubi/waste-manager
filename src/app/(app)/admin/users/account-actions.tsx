@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { FormMessage } from "@/components/forms/form-field"
+import { notify } from "@/components/ui/toast"
 import { resetUserPassword, setUserActive, unlockUser } from "@/lib/actions/users"
 import type { UserFormState } from "@/lib/users/validation"
 import { TemporaryPassword } from "./temporary-password"
@@ -27,7 +27,10 @@ export function AccountActions({
     if (!window.confirm(question)) return
     startTransition(async () => {
       const r = await fn()
-      setResult(r)
+      // A temporary password must stay on screen to be copied; everything else is a toast.
+      if (r.ok && r.temporaryPassword) setResult(r)
+      else if (r.ok) notify.success(r.message ?? "Done.")
+      else notify.error(r.message ?? "Something went wrong.")
       router.refresh()
     })
   }
@@ -37,11 +40,9 @@ export function AccountActions({
 
   return (
     <div className="space-y-4">
-      {result?.ok && result.temporaryPassword ? (
+      {result?.ok && result.temporaryPassword && (
         <TemporaryPassword message={result.message ?? ""} password={result.temporaryPassword} />
-      ) : result?.message ? (
-        <FormMessage tone={result.ok ? "success" : "error"}>{result.message}</FormMessage>
-      ) : null}
+      )}
 
       <div className="flex flex-wrap gap-2">
         <button

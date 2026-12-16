@@ -1,9 +1,10 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
 import { SpinnerGapIcon } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
-import { FormField, FormMessage, SelectInput, TextInput } from "@/components/forms/form-field"
+import { notify } from "@/components/ui/toast"
+import { FormField, SelectInput, TextInput } from "@/components/forms/form-field"
 import type { FieldDef, ReferenceDefinition, ReferenceFormState } from "@/lib/reference/definitions"
 import type { PickLists } from "@/lib/reference/queries"
 import { cn } from "@/lib/utils"
@@ -34,30 +35,22 @@ export function ReferenceForm({
   // Selects that other fields filter on (sub-county → ward) are controlled.
   const [controlled, setControlled] = useState<Record<string, string>>(values)
 
-  if (mode === "create" && state?.ok) {
-    return (
-      <div className="space-y-4">
-        <FormMessage tone="success">{state.message}</FormMessage>
-        <div className="flex flex-wrap gap-3">
-          <Button type="button" onClick={onCancel} className="h-11 rounded-md px-4 text-subhead sm:h-10">
-            Done
-          </Button>
-          {onAddAnother && (
-            <Button type="button" variant="outline" onClick={onAddAnother} className="h-11 rounded-md px-4 text-subhead sm:h-10">
-              Add another {def.singular}
-            </Button>
-          )}
-        </div>
-      </div>
-    )
-  }
+  // Saved: close the pop-up and confirm with a toast (DESIGN.md §11.1).
+  useEffect(() => {
+    if (!state) return
+    if (state.ok) {
+      notify.success(state.message ?? "Saved.", onAddAnother ? { action: { label: `Add another`, onClick: onAddAnother } } : undefined)
+      onCancel()
+    } else if (state.message && !state.fieldErrors) {
+      notify.error(state.message)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per result
+  }, [state])
 
   const isFilter = (name: string) => def.fields.some((f) => f.filterBy === name)
 
   return (
     <form key={JSON.stringify(state?.values ?? null)} action={formAction} className="space-y-4" noValidate>
-      {state?.ok && state.message && <FormMessage tone="success">{state.message}</FormMessage>}
-      {state && !state.ok && state.message && <FormMessage tone="error">{state.message}</FormMessage>}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {def.fields.map((f) => (
@@ -80,7 +73,7 @@ export function ReferenceForm({
           {mode === "create" ? `Add ${def.singular}` : "Save changes"}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel} className="h-11 rounded-md px-4 text-subhead sm:h-10">
-          {state?.ok ? "Close" : "Cancel"}
+          Cancel
         </Button>
       </div>
     </form>

@@ -6,7 +6,7 @@ import Link from "next/link"
 import { MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { FormMessage } from "@/components/forms/form-field"
+import { notify } from "@/components/ui/toast"
 import { saveReference, setReferenceActive } from "@/lib/actions/reference"
 import { REFERENCE_DEFINITIONS, type ReferenceFormState, type ReferenceSlug } from "@/lib/reference/definitions"
 import type { PickLists, ReferenceListRow } from "@/lib/reference/queries"
@@ -185,7 +185,10 @@ export function ReferenceList({ slug, rows, pickLists }: { slug: ReferenceSlug; 
             defaults={emptyDefaults}
             pickLists={pickLists}
             onClose={() => setAdding(false)}
-            onAddAnother={() => setAddKey((k) => k + 1)}
+            onAddAnother={() => {
+              setAddKey((k) => k + 1)
+              setAdding(true)
+            }}
           />
         </DialogContent>
       </Dialog>
@@ -224,16 +227,15 @@ function ReferenceFormLoader({
 function ActiveToggle({ slug, id, active, singular }: { slug: ReferenceSlug; id: string; active: boolean; singular: string }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
-  const [result, setResult] = useState<ReferenceFormState | null>(null)
-
   function toggle() {
     const question = active
       ? `Deactivate this ${singular}? It stays on existing records but can't be picked for new ones.`
       : `Reactivate this ${singular}?`
     if (!window.confirm(question)) return
     startTransition(async () => {
-      const r = await setReferenceActive(slug, id, !active)
-      setResult(r)
+      const r: ReferenceFormState = await setReferenceActive(slug, id, !active)
+      if (r.ok) notify.success(r.message ?? "Done.")
+      else notify.error(r.message ?? "Something went wrong.")
       router.refresh()
     })
   }
@@ -249,7 +251,6 @@ function ActiveToggle({ slug, id, active, singular }: { slug: ReferenceSlug; id:
           View history in the audit log
         </Link>
       </div>
-      {result?.message && <FormMessage tone={result.ok ? "success" : "error"}>{result.message}</FormMessage>}
       <Button
         type="button"
         variant="outline"
