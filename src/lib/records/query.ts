@@ -13,7 +13,7 @@ export interface OperationalTable {
  * DQ-04: excludes soft-deleted rows. Every list, total, indicator and export
  * query adds this (Drizzle has no default scopes, so tests check each query path).
  */
-export function notDeleted(table: OperationalTable): SQL {
+export function notDeleted(table: { isDeleted: AnyColumn }): SQL {
   return eq(table.isDeleted, false)
 }
 

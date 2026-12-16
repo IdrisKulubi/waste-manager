@@ -123,7 +123,7 @@ function DisposalFields({
       {trips.length > 0 && (
         <FormField id="truckTripId" label="Truck trip" optional hint="Trips to this dumpsite in the last 14 days. Picking one fills in the weight." error={errors.truckTripId}>
           {(p) => (
-            <SelectInput {...p} key={dumpsiteId} name="truckTripId" defaultValue={values.truckTripId ?? ""} onChange={(e) => pick(e.target.value)}>
+            <SelectInput key={dumpsiteId} {...p} name="truckTripId" defaultValue={values.truckTripId ?? ""} onChange={(e) => pick(e.target.value)}>
               <option value="">No trip</option>
               {trips.map((t) => (
                 <option key={t.value} value={t.value}>

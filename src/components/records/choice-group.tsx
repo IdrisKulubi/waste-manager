@@ -19,7 +19,7 @@ export function ChoiceGroup({
   return (
     <fieldset className="space-y-1.5" aria-invalid={error ? true : undefined} aria-describedby={error ? `${name}-error` : undefined}>
       <legend className="mb-1.5 text-subhead font-medium">{label}</legend>
-      <div className={cn("grid gap-2", choices.length === 2 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3")}>
+      <div className={cn("grid gap-2", choices.length === 2 ? "grid-cols-2" : choices.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1 sm:grid-cols-3")}>
         {choices.map((c) => (
           <label
             key={c.value}

@@ -47,7 +47,8 @@ export function LineList({
   label: string
   error?: string
   children: React.ReactNode
-  onAdd: () => void
+  /** Omit to hide "Add material" (editing a single line). */
+  onAdd?: () => void
   footer?: React.ReactNode
 }) {
   return (
@@ -60,10 +61,14 @@ export function LineList({
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={onAdd}>
-          <PlusIcon className="size-4" aria-hidden="true" />
-          Add material
-        </Button>
+        {onAdd ? (
+          <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={onAdd}>
+            <PlusIcon className="size-4" aria-hidden="true" />
+            Add material
+          </Button>
+        ) : (
+          <span />
+        )}
         {footer}
       </div>
     </fieldset>

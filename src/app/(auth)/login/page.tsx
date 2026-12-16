@@ -1,3 +1,4 @@
+import { PRIVACY_NOTICE } from "@/lib/members/definitions"
 import { LoginForm } from "./login-form"
 
 export const metadata = { title: "Sign in – Waste Records" }
@@ -35,6 +36,9 @@ export default async function LoginPage({
 
         <p className="text-center text-footnote text-muted-foreground">
           Forgot your password or need an account? Ask your system administrator.
+        </p>
+        <p className="text-center text-footnote text-muted-foreground">
+          <span className="font-medium">Privacy:</span> {PRIVACY_NOTICE}
         </p>
       </div>
     </main>

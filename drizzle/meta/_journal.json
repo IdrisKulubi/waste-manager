@@ -57,6 +57,13 @@
       "when": 1797450743094,
       "tag": "0007_sorting_sales",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797452688051,
+      "tag": "0008_cooperative",
+      "breakpoints": true
     }
   ]
 }

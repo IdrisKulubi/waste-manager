@@ -134,7 +134,7 @@ function TripFields({
         </FormField>
         <FormField id="originWardId" label="Ward" optional error={errors.originWardId}>
           {(p) => (
-            <SelectInput {...p} key={subCountyId} name="originWardId" defaultValue={values.originWardId ?? ""} disabled={!subCountyId}>
+            <SelectInput key={subCountyId} {...p} name="originWardId" defaultValue={values.originWardId ?? ""} disabled={!subCountyId}>
               <option value="">{subCountyId ? (wards.length ? "Choose a ward" : "No wards listed") : "Choose a sub-county first"}</option>
               {wards.map((w) => (
                 <option key={w.value} value={w.value}>

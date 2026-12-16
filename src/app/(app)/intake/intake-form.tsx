@@ -142,7 +142,7 @@ function IntakeFields({
           hint={siteId ? (trips.length ? "Trips to this MRF in the last 14 days that aren't linked yet. Picking one fills in the weight." : "No unlinked trips to this MRF in the last 14 days. Record the trip first.") : "Choose the MRF first."}
         >
           {(p) => (
-            <SelectInput {...p} key={siteId} name="truckTripId" defaultValue={values.truckTripId ?? ""} onChange={(e) => pick(e.target.value)} disabled={!siteId}>
+            <SelectInput key={siteId} {...p} name="truckTripId" defaultValue={values.truckTripId ?? ""} onChange={(e) => pick(e.target.value)} disabled={!siteId}>
               <option value="">Choose a trip</option>
               {trips.map((t) => (
                 <option key={t.value} value={t.value}>

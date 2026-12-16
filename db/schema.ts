@@ -10,6 +10,7 @@ import {
   jsonb,
   numeric,
   pgEnum,
+  pgSequence,
   pgTable,
   primaryKey,
   text,
@@ -79,6 +80,12 @@ export const disposalSourceEnum = pgEnum("disposal_source", ["mrf_residual", "di
 /** SAL-01 */
 export const paymentStatusEnum = pgEnum("payment_status", ["paid", "pending"])
 export const paymentMethodEnum = pgEnum("payment_method", ["cash", "mpesa", "bank"])
+
+/** Member register (MEM-01, §6.3). Disability uses the Washington Group answers. */
+export const memberSexEnum = pgEnum("member_sex", ["female", "male", "prefer_not_to_say"])
+export const ageBandEnum = pgEnum("age_band", ["18-24", "25-34", "35-54", "55+"])
+export const disabilityEnum = pgEnum("disability", ["none", "some", "a_lot", "cannot"])
+export const memberStatusEnum = pgEnum("member_status", ["active", "inactive", "left"])
 
 /** TRK-01 load types. */
 export const loadTypeEnum = pgEnum("load_type", ["mixed", "sorted", "residual"])
@@ -515,3 +522,136 @@ export const saleLine = pgTable(
 
 export type SortingBatchRow = typeof sortingBatch.$inferSelect
 export type SaleRow = typeof sale.$inferSelect
+
+
+/* ------------------------------------------------------------ cooperative (P6) */
+
+/** Feeds member_no: TTC-0001, TTC-0002, … (never reused). */
+export const memberNoSeq = pgSequence("member_no_seq", { startWith: 1 })
+
+/**
+ * Lean member register (MEM-01). Personal data (§12.3): only the cooperative
+ * administrator and system administrator see these fields; other roles get
+ * name + member number in pickers. No soft delete: status "left" ends membership.
+ */
+export const member = pgTable(
+  "member",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    memberNo: text("member_no")
+      .notNull()
+      .default(sql`('TTC-' || lpad(nextval('member_no_seq')::text, 4, '0'))`),
+    fullName: text("full_name").notNull(),
+    nationalId: text("national_id"),
+    /** E.164 (§7.1). Optional: not every member has a phone. */
+    phone: text("phone"),
+    sex: memberSexEnum("sex").notNull(),
+    ageBand: ageBandEnum("age_band").notNull(),
+    disability: disabilityEnum("disability").notNull(),
+    subCountyId: uuid("sub_county_id")
+      .notNull()
+      .references(() => subCounty.id, { onDelete: "restrict" }),
+    mainSiteId: uuid("main_site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "restrict" }),
+    dateJoined: date("date_joined").notNull(),
+    status: memberStatusEnum("status").notNull().default("active"),
+    consentGiven: boolean("consent_given").notNull().default(false),
+    consentDate: date("consent_date"),
+    notes: text("notes"),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    createdById: uuid("created_by_id")
+      .notNull()
+      .references(() => appUser.id, { onDelete: "restrict" }),
+    updatedAt: tstz("updated_at").notNull().defaultNow(),
+    updatedById: uuid("updated_by_id").references(() => appUser.id, { onDelete: "restrict" }),
+  },
+  (t) => [
+    uniqueIndex("member_no_uq").on(t.memberNo),
+    uniqueIndex("member_national_id_uq").on(t.nationalId).where(sql`${t.nationalId} is not null`),
+    index("member_name_idx").on(sql`lower(${t.fullName})`),
+    index("member_site_idx").on(t.mainSiteId),
+    check("member_consent_ck", sql`${t.consentGiven} = (${t.consentDate} is not null)`),
+  ]
+)
+
+/** Materials a member collects (M2M). */
+export const memberMaterial = pgTable(
+  "member_material",
+  {
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+    materialId: uuid("material_id")
+      .notNull()
+      .references(() => materialCategory.id, { onDelete: "restrict" }),
+  },
+  (t) => [primaryKey({ columns: [t.memberId, t.materialId] })]
+)
+
+/** A member's delivery of one material (DEL-01). A multi-material entry saves one row per material. */
+export const memberDelivery = pgTable(
+  "member_delivery",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ...operationalColumns(),
+    deliveryDate: date("delivery_date").notNull(),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "restrict" }),
+    materialId: uuid("material_id")
+      .notNull()
+      .references(() => materialCategory.id, { onDelete: "restrict" }),
+    rateKesPerKg: numeric("rate_kes_per_kg", { precision: 12, scale: 2 }),
+    /** kg × rate, calculated on the server; null when there is no rate. */
+    valueKes: numeric("value_kes", { precision: 14, scale: 2 }),
+    intakeLoadId: uuid("intake_load_id").references(() => intakeLoad.id, { onDelete: "restrict" }),
+  },
+  (t) => [
+    index("member_delivery_date_idx").on(t.deliveryDate),
+    index("member_delivery_member_idx").on(t.memberId, t.deliveryDate),
+    index("member_delivery_site_idx").on(t.siteId, t.deliveryDate),
+    ...operationalChecks("member_delivery", t),
+    check("member_delivery_rate_ck", sql`${t.rateKesPerKg} is null or ${t.rateKesPerKg} > 0`),
+    check("member_delivery_value_ck", sql`(${t.rateKesPerKg} is null) = (${t.valueKes} is null)`),
+  ]
+)
+
+/** A payment to a member (MEM-04). A record only: no payment integration. Not site-bound. */
+export const memberPayment = pgTable(
+  "member_payment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    paymentDate: date("payment_date").notNull(),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "restrict" }),
+    amountKes: numeric("amount_kes", { precision: 14, scale: 2 }).notNull(),
+    method: paymentMethodEnum("method").notNull(),
+    reference: text("reference"),
+    periodStart: date("period_start"),
+    periodEnd: date("period_end"),
+    notes: text("notes"),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    createdById: uuid("created_by_id")
+      .notNull()
+      .references(() => appUser.id, { onDelete: "restrict" }),
+    updatedAt: tstz("updated_at").notNull().defaultNow(),
+    updatedById: uuid("updated_by_id").references(() => appUser.id, { onDelete: "restrict" }),
+    isDeleted: boolean("is_deleted").notNull().default(false),
+    deletedReason: text("deleted_reason"),
+    deletedAt: tstz("deleted_at"),
+    deletedById: uuid("deleted_by_id").references(() => appUser.id, { onDelete: "restrict" }),
+  },
+  (t) => [
+    index("member_payment_member_idx").on(t.memberId, t.paymentDate),
+    index("member_payment_date_idx").on(t.paymentDate),
+    check("member_payment_amount_ck", sql`${t.amountKes} > 0`),
+    check("member_payment_period_ck", sql`${t.periodStart} is null or ${t.periodEnd} is null or ${t.periodStart} <= ${t.periodEnd}`),
+    deletedCheck("member_payment", t),
+  ]
+)
+
+export type MemberRow = typeof member.$inferSelect
+export type MemberDeliveryRow = typeof memberDelivery.$inferSelect
+export type MemberPaymentRow = typeof memberPayment.$inferSelect

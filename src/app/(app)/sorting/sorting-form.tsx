@@ -113,7 +113,7 @@ function SortingFields({
 
       <FormField id="intakeLoadId" label="Intake load sorted" optional hint={siteId && !intakes.length ? "No intakes at this MRF in the last 14 days." : undefined} error={errors.intakeLoadId}>
         {(p) => (
-          <SelectInput {...p} key={siteId} name="intakeLoadId" defaultValue={values.intakeLoadId ?? ""} disabled={!siteId}>
+          <SelectInput key={siteId} {...p} name="intakeLoadId" defaultValue={values.intakeLoadId ?? ""} disabled={!siteId}>
             <option value="">Not linked</option>
             {intakes.map((i) => (
               <option key={i.value} value={i.value}>

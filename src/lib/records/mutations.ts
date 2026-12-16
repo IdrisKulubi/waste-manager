@@ -1,7 +1,7 @@
 import "server-only"
 import { and, eq } from "drizzle-orm"
 import db from "@/db/drizzle"
-import { disposal, intakeLoad, sale, sortingBatch, truckTrip } from "@/db/schema"
+import { disposal, intakeLoad, memberDelivery, sale, sortingBatch, truckTrip } from "@/db/schema"
 import { audit, auditDiff } from "@/lib/audit"
 import type { CurrentUser } from "@/lib/auth/session"
 import { recordScope } from "./query"
@@ -19,6 +19,7 @@ export const OPERATIONAL_TABLES = {
   disposal,
   sorting_batch: sortingBatch,
   sale,
+  member_delivery: memberDelivery,
 } as const
 export type OperationalModel = keyof typeof OPERATIONAL_TABLES
 
