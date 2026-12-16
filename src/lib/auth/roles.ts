@@ -46,6 +46,8 @@ export const ROUTE_ACCESS: ReadonlyArray<{ prefix: string; roles: readonly AppRo
   { prefix: "/change-password", roles: ALL },
   { prefix: "/dashboard", roles: ["sys_admin", "county_officer", "mrf_supervisor", "coop_admin", "viewer"] },
   { prefix: "/record", roles: ["data_clerk", "mrf_supervisor", "sys_admin"] },
+  { prefix: "/trips", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"] },
+  { prefix: "/trips/new", roles: ["data_clerk", "mrf_supervisor", "sys_admin"] },
   { prefix: "/admin", roles: ["sys_admin"] },
   { prefix: "/admin/users", roles: ["sys_admin"] },
   { prefix: "/admin/audit", roles: ["sys_admin"] },

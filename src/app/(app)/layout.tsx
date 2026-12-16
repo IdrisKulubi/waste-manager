@@ -22,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {/* Bottom padding keeps content clear of the mobile tab bar. */}
         <main
           id="main"
-          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:px-8 lg:pt-6 lg:pb-10"
+          className="w-full min-w-0 flex-1 px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:px-8 lg:pt-6 lg:pb-10"
         >
           {children}
         </main>

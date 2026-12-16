@@ -49,7 +49,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "record", label: "Record", href: "/record", icon: "record", section: "Work", roles: ["data_clerk", "mrf_supervisor"], ready: true },
   { key: "today", label: "Today", href: "/today", icon: "today", section: "Work", roles: ["mrf_supervisor"], ready: false },
   { key: "dashboard", label: "Dashboard", href: "/dashboard", icon: "dashboard", section: "Insight", roles: ["mrf_supervisor", "coop_admin", "county_officer", "sys_admin", "viewer"], ready: true },
-  { key: "trips", label: "Truck trips", href: "/trips", icon: "trips", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: false },
+  { key: "trips", label: "Truck trips", href: "/trips", icon: "trips", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: true },
   { key: "intake", label: "MRF intake", href: "/intake", icon: "intake", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: false },
   { key: "sorting", label: "Sorting", href: "/sorting", icon: "sorting", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: false },
   { key: "members", label: "Members", href: "/members", icon: "members", section: "Work", roles: ["coop_admin"], ready: false },

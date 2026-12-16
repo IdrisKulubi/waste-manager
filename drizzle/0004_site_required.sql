@@ -1,0 +1,2 @@
+ALTER TABLE "app_user" DROP CONSTRAINT "app_user_site_role_ck";--> statement-breakpoint
+ALTER TABLE "app_user" ADD CONSTRAINT "app_user_site_role_ck" CHECK (("app_user"."site_id" is not null) = ("app_user"."role" in ('mrf_supervisor', 'data_clerk')));

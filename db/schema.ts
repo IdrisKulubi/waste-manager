@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm"
 import {
+  type AnyPgColumn,
   bigserial,
   boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
@@ -11,6 +13,7 @@ import {
   pgTable,
   primaryKey,
   text,
+  time,
   timestamp,
   uniqueIndex,
   uuid,
@@ -42,6 +45,7 @@ export const auditActionEnum = pgEnum("audit_action", [
   "password_change",
   "password_reset",
   "export",
+  "restore",
 ])
 
 /** Site types (requirements §6.1). */
@@ -60,6 +64,12 @@ export const materialGroupEnum = pgEnum("material_group", [
 
 export const vehicleTypeEnum = pgEnum("vehicle_type", ["truck", "tractor", "tuk_tuk", "handcart", "other"])
 export const vehicleOwnerEnum = pgEnum("vehicle_owner", ["county", "cbo", "private", "cooperative"])
+/** DQ-02: every weight says how it was obtained. No default: the user must choose. */
+export const weightMethodEnum = pgEnum("weight_method", ["weighed", "estimated"])
+
+/** TRK-01 load types. */
+export const loadTypeEnum = pgEnum("load_type", ["mixed", "sorted", "residual"])
+
 export const buyerTypeEnum = pgEnum("buyer_type", ["recycler", "aggregator", "pro", "composter", "other"])
 
 /** Timestamps are always stored with time zone; shown in Africa/Nairobi. */
@@ -227,12 +237,8 @@ export const appUser = pgTable(
     uniqueIndex("app_user_phone_uq").on(t.phone),
     uniqueIndex("app_user_email_uq").on(sql`lower(${t.email})`),
     index("app_user_role_idx").on(t.role),
-    /*
-     * Only site-bound roles may have a site. The other half (site-bound roles MUST have
-     * one) is enforced by the app now and becomes a DB check once every existing
-     * clerk/supervisor has a site (see PROGRESS.md P2).
-     */
-    check("app_user_site_role_ck", sql`${t.siteId} is null or ${t.role} in ('mrf_supervisor', 'data_clerk')`),
+    /* ADM-03: site-bound roles (MRF supervisor, data clerk) have exactly one site; other roles none. */
+    check("app_user_site_role_ck", sql`(${t.siteId} is not null) = (${t.role} in ('mrf_supervisor', 'data_clerk'))`),
   ]
 )
 
@@ -269,3 +275,69 @@ export const auditLog = pgTable(
 )
 
 export type AuditLogRow = typeof auditLog.$inferSelect
+
+/* ------------------------------------------------------------------ */
+/* Operational records (requirements §6.2) — shared column set (P3)    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Columns every operational record has: its site, its weight and how it was
+ * obtained, who created/changed it, and soft delete (DQ-04). Spread into each table:
+ *
+ *   pgTable("truck_trip", { id: ..., ...operationalColumns(), tripDate: ... })
+ *
+ * Every list, total and indicator query must add notDeleted(table) (src/lib/records/query.ts).
+ */
+export const operationalColumns = () => ({
+  siteId: uuid("site_id")
+    .notNull()
+    .references(() => site.id, { onDelete: "restrict" }),
+  weightKg: numeric("weight_kg", { precision: 12, scale: 2 }).notNull(),
+  weightMethod: weightMethodEnum("weight_method").notNull(),
+  notes: text("notes"),
+  createdAt: tstz("created_at").notNull().defaultNow(),
+  createdById: uuid("created_by_id")
+    .notNull()
+    .references(() => appUser.id, { onDelete: "restrict" }),
+  updatedAt: tstz("updated_at").notNull().defaultNow(),
+  updatedById: uuid("updated_by_id").references(() => appUser.id, { onDelete: "restrict" }),
+  isDeleted: boolean("is_deleted").notNull().default(false),
+  deletedReason: text("deleted_reason"),
+  deletedAt: tstz("deleted_at"),
+  deletedById: uuid("deleted_by_id").references(() => appUser.id, { onDelete: "restrict" }),
+})
+
+/** Checks every operational table carries (weight > 0; a deleted row has a reason). */
+const operationalChecks = (name: string, t: { weightKg: AnyPgColumn; isDeleted: AnyPgColumn; deletedReason: AnyPgColumn }) => [
+  check(`${name}_weight_ck`, sql`${t.weightKg} > 0`),
+  check(`${name}_deleted_ck`, sql`not ${t.isDeleted} or (${t.deletedReason} is not null and length(trim(${t.deletedReason})) > 0)`),
+]
+
+/** TRK-01: one truck arriving at a site. `site_id` is the destination site. */
+export const truckTrip = pgTable(
+  "truck_trip",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tripDate: date("trip_date", { mode: "string" }).notNull(),
+    /** Local (Nairobi) arrival time, "HH:MM". */
+    arrivalTime: time("arrival_time").notNull(),
+    vehicleId: uuid("vehicle_id")
+      .notNull()
+      .references(() => vehicle.id, { onDelete: "restrict" }),
+    driverName: text("driver_name"),
+    originSubCountyId: uuid("origin_sub_county_id")
+      .notNull()
+      .references(() => subCounty.id, { onDelete: "restrict" }),
+    originWardId: uuid("origin_ward_id").references(() => ward.id, { onDelete: "restrict" }),
+    loadType: loadTypeEnum("load_type").notNull(),
+    ...operationalColumns(),
+  },
+  (t) => [
+    index("truck_trip_site_date_idx").on(t.siteId, t.tripDate),
+    index("truck_trip_vehicle_date_idx").on(t.vehicleId, t.tripDate),
+    index("truck_trip_date_idx").on(t.tripDate),
+    ...operationalChecks("truck_trip", t),
+  ]
+)
+
+export type TruckTripRow = typeof truckTrip.$inferSelect

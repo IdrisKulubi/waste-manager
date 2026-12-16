@@ -22,6 +22,7 @@ const ACTION_LABELS: Record<(typeof ACTIONS)[number], string> = {
   password_change: "Changed password",
   password_reset: "Password reset",
   export: "Exported",
+  restore: "Restored",
 }
 
 type Search = Promise<Record<string, string | string[] | undefined>>

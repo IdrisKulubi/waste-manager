@@ -254,9 +254,9 @@ A **4 px base grid**. Use Tailwind spacing only (`1` = 4 px). Allowed steps: 1, 
 | `sm` | ≥ 640 px | Wider forms, 2 KPI tiles per row |
 | `md` | ≥ 768 px | Tables appear; 3–4 KPI tiles per row |
 | `lg` | ≥ 1024 px | Left sidebar replaces the tab bar; dashboard 2-column chart grid |
-| `xl` | ≥ 1280 px | Content max width reached |
+| `xl` | ≥ 1280 px | More room for table columns and chart grids |
 
-- Content max width: **1200 px** for dashboards and lists, **560 px** for entry forms (forms are never wider, even on a PC).
+- Lists, tables and dashboards use the **full width** beside the sidebar (24–32 px side padding), as Vercel's dashboard does. Entry forms stay at most **560 px** wide and long text at most ~70 characters, so they never stretch across a wide screen.
 - Must work at **360 px with no horizontal scroll** on any screen (requirements §9.3, AT-18).
 - Respect phone safe areas: `padding-bottom: env(safe-area-inset-bottom)` on the bottom bar and sticky form actions.
 

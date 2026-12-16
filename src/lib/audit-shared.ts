@@ -11,6 +11,7 @@ export type AuditAction =
   | "password_change"
   | "password_reset"
   | "export"
+  | "restore"
 
 export interface AuditEntry {
   user: { id: string; username: string } | null
