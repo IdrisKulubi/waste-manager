@@ -1,7 +1,7 @@
 import "server-only"
 import { and, eq } from "drizzle-orm"
 import db from "@/db/drizzle"
-import { disposal, intakeLoad, truckTrip } from "@/db/schema"
+import { disposal, intakeLoad, sale, sortingBatch, truckTrip } from "@/db/schema"
 import { audit, auditDiff } from "@/lib/audit"
 import type { CurrentUser } from "@/lib/auth/session"
 import { recordScope } from "./query"
@@ -17,12 +17,14 @@ export const OPERATIONAL_TABLES = {
   truck_trip: truckTrip,
   intake_load: intakeLoad,
   disposal,
+  sorting_batch: sortingBatch,
+  sale,
 } as const
 export type OperationalModel = keyof typeof OPERATIONAL_TABLES
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-// The three tables share the operational columns; typing them as one keeps Drizzle happy.
+// These tables share the record columns (site, audit, soft delete); typing them as one keeps Drizzle happy.
 const tableOf = (model: OperationalModel) => OPERATIONAL_TABLES[model] as unknown as typeof truckTrip
 
 /** The stored row, if the user's site scope allows it (deleted rows included). */

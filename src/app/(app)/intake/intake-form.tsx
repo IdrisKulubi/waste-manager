@@ -115,12 +115,17 @@ function IntakeFields({
         name="route"
         label="Route"
         value={route}
-        onChange={setRoute}
+        onChange={(r) => {
+          setRoute(r)
+          // Route B loads rarely come on a truck trip to the MRF: don't leave that pre-selected.
+          if (r === "B" && source === "truck_trip") setSource("member_delivery")
+        }}
         error={errors.route}
         choices={INTAKE_ROUTES.map((r) => ({ value: r, label: INTAKE_ROUTE_LABELS[r] }))}
       />
 
       <ChoiceGroup
+        key={`source-${route}`}
         name="sourceType"
         label="Came on"
         value={source}

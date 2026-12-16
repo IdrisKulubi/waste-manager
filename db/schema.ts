@@ -76,6 +76,10 @@ export const intakeSourceEnum = pgEnum("intake_source", ["truck_trip", "member_d
 /** DSP-01 what was disposed. */
 export const disposalSourceEnum = pgEnum("disposal_source", ["mrf_residual", "direct_truck", "other"])
 
+/** SAL-01 */
+export const paymentStatusEnum = pgEnum("payment_status", ["paid", "pending"])
+export const paymentMethodEnum = pgEnum("payment_method", ["cash", "mpesa", "bank"])
+
 /** TRK-01 load types. */
 export const loadTypeEnum = pgEnum("load_type", ["mixed", "sorted", "residual"])
 
@@ -298,11 +302,20 @@ export type AuditLogRow = typeof auditLog.$inferSelect
  * Every list, total and indicator query must add notDeleted(table) (src/lib/records/query.ts).
  */
 export const operationalColumns = () => ({
+  ...recordColumns(),
+  weightKg: numeric("weight_kg", { precision: 12, scale: 2 }).notNull(),
+  weightMethod: weightMethodEnum("weight_method").notNull(),
+})
+
+/**
+ * The part every record has, with or without a single weight: its site, notes, who
+ * created/changed it, and soft delete. Records with lines (sorting, sales) use this
+ * and carry weights on their lines.
+ */
+export const recordColumns = () => ({
   siteId: uuid("site_id")
     .notNull()
     .references(() => site.id, { onDelete: "restrict" }),
-  weightKg: numeric("weight_kg", { precision: 12, scale: 2 }).notNull(),
-  weightMethod: weightMethodEnum("weight_method").notNull(),
   notes: text("notes"),
   createdAt: tstz("created_at").notNull().defaultNow(),
   createdById: uuid("created_by_id")
@@ -319,8 +332,12 @@ export const operationalColumns = () => ({
 /** Checks every operational table carries (weight > 0; a deleted row has a reason). */
 const operationalChecks = (name: string, t: { weightKg: AnyPgColumn; isDeleted: AnyPgColumn; deletedReason: AnyPgColumn }) => [
   check(`${name}_weight_ck`, sql`${t.weightKg} > 0`),
-  check(`${name}_deleted_ck`, sql`not ${t.isDeleted} or (${t.deletedReason} is not null and length(trim(${t.deletedReason})) > 0)`),
+  deletedCheck(name, t),
 ]
+
+/** A deleted row always has a reason (DQ-04). */
+const deletedCheck = (name: string, t: { isDeleted: AnyPgColumn; deletedReason: AnyPgColumn }) =>
+  check(`${name}_deleted_ck`, sql`not ${t.isDeleted} or (${t.deletedReason} is not null and length(trim(${t.deletedReason})) > 0)`)
 
 /** TRK-01: one truck arriving at a site. `site_id` is the destination site. */
 export const truckTrip = pgTable(
@@ -405,3 +422,96 @@ export const disposal = pgTable(
 
 export type IntakeLoadRow = typeof intakeLoad.$inferSelect
 export type DisposalRow = typeof disposal.$inferSelect
+
+/**
+ * SRT-01: one sorting session at an MRF. Recovered kg are on its lines (one per
+ * material); what was rejected is `residual_kg`. May link the intake load it sorted.
+ */
+export const sortingBatch = pgTable(
+  "sorting_batch",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sortDate: date("sort_date", { mode: "string" }).notNull(),
+    intakeLoadId: uuid("intake_load_id").references(() => intakeLoad.id, { onDelete: "restrict" }),
+    residualKg: numeric("residual_kg", { precision: 12, scale: 2 }).notNull().default("0"),
+    /** Required when residual_kg > 0 (DQ-02). */
+    residualMethod: weightMethodEnum("residual_method"),
+    ...recordColumns(),
+  },
+  (t) => [
+    index("sorting_batch_site_date_idx").on(t.siteId, t.sortDate),
+    index("sorting_batch_date_idx").on(t.sortDate),
+    check("sorting_batch_residual_ck", sql`${t.residualKg} >= 0 and (${t.residualKg} = 0 or ${t.residualMethod} is not null)`),
+    deletedCheck("sorting_batch", t),
+  ]
+)
+
+export const sortingLine = pgTable(
+  "sorting_line",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    batchId: uuid("batch_id")
+      .notNull()
+      .references(() => sortingBatch.id, { onDelete: "cascade" }),
+    materialId: uuid("material_id")
+      .notNull()
+      .references(() => materialCategory.id, { onDelete: "restrict" }),
+    weightKg: numeric("weight_kg", { precision: 12, scale: 2 }).notNull(),
+    weightMethod: weightMethodEnum("weight_method").notNull(),
+  },
+  (t) => [
+    uniqueIndex("sorting_line_material_uq").on(t.batchId, t.materialId),
+    index("sorting_line_material_idx").on(t.materialId),
+    check("sorting_line_weight_ck", sql`${t.weightKg} > 0`),
+  ]
+)
+
+/** SAL-01: one sale to a buyer. `total_kes` = Σ line totals, always computed on the server. */
+export const sale = pgTable(
+  "sale",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    saleDate: date("sale_date", { mode: "string" }).notNull(),
+    buyerId: uuid("buyer_id")
+      .notNull()
+      .references(() => buyer.id, { onDelete: "restrict" }),
+    /** Receipt, invoice or delivery note number. */
+    referenceNo: text("reference_no"),
+    paymentStatus: paymentStatusEnum("payment_status").notNull(),
+    paymentMethod: paymentMethodEnum("payment_method"),
+    totalKes: numeric("total_kes", { precision: 14, scale: 2 }).notNull(),
+    ...recordColumns(),
+  },
+  (t) => [
+    index("sale_site_date_idx").on(t.siteId, t.saleDate),
+    index("sale_buyer_idx").on(t.buyerId, t.saleDate),
+    check("sale_total_ck", sql`${t.totalKes} >= 0`),
+    check("sale_paid_method_ck", sql`${t.paymentStatus} <> 'paid' or ${t.paymentMethod} is not null`),
+    deletedCheck("sale", t),
+  ]
+)
+
+export const saleLine = pgTable(
+  "sale_line",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    saleId: uuid("sale_id")
+      .notNull()
+      .references(() => sale.id, { onDelete: "cascade" }),
+    materialId: uuid("material_id")
+      .notNull()
+      .references(() => materialCategory.id, { onDelete: "restrict" }),
+    weightKg: numeric("weight_kg", { precision: 12, scale: 2 }).notNull(),
+    priceKesPerKg: numeric("price_kes_per_kg", { precision: 12, scale: 2 }).notNull(),
+    lineTotalKes: numeric("line_total_kes", { precision: 14, scale: 2 }).notNull(),
+  },
+  (t) => [
+    uniqueIndex("sale_line_material_uq").on(t.saleId, t.materialId),
+    index("sale_line_material_idx").on(t.materialId),
+    check("sale_line_weight_ck", sql`${t.weightKg} > 0`),
+    check("sale_line_price_ck", sql`${t.priceKesPerKg} > 0`),
+  ]
+)
+
+export type SortingBatchRow = typeof sortingBatch.$inferSelect
+export type SaleRow = typeof sale.$inferSelect

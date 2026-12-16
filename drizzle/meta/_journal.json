@@ -50,6 +50,13 @@
       "when": 1797448483721,
       "tag": "0006_intake_disposal",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797450743094,
+      "tag": "0007_sorting_sales",
+      "breakpoints": true
     }
   ]
 }

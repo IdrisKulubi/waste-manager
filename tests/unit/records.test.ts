@@ -259,17 +259,17 @@ describe("soft-deleted rows are excluded on every query path", () => {
   walk(join(__dirname, "../../src"))
 
   it("finds the record queries", () => {
-    for (const dir of ["trips", "intake", "disposal"]) expect(files.some((f) => f.includes(dir)), dir).toBe(true)
+    for (const dir of ["trips", "intake", "disposal", "sorting", "sales"]) expect(files.some((f) => f.includes(dir)), dir).toBe(true)
   })
 
   for (const file of files) {
     const src = readFileSync(file, "utf8")
     // Writes by id (update/insert) are fine; check selects.
-    const statements = src.split(/\n\s*\n/).filter((s) => /\.from\((truckTrip|intakeLoad|disposal)\)/.test(s))
+    const statements = src.split(/\n\s*\n/).filter((s) => /\.from\((truckTrip|intakeLoad|disposal|sortingBatch|sortingLine|sale|saleLine)\)/.test(s))
     if (statements.length === 0) continue
     it(file.replace(/.*src[\\/]/, "src/"), () => {
       for (const s of statements) {
-        expect(/notDeleted|recordScope|tripWhere|intakeWhere|disposalWhere/.test(s), s.slice(0, 200)).toBe(true)
+        expect(/notDeleted|recordScope|tripWhere|intakeWhere|disposalWhere|sortingWhere|saleWhere/.test(s), s.slice(0, 200)).toBe(true)
       }
     })
   }

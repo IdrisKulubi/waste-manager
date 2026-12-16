@@ -101,7 +101,21 @@ export function WeightTotals({ countLabel, totals }: { countLabel: string; total
   )
 }
 
-export function ResultBar({ matched, noun, filtered, exportHref }: { matched: number; noun: [string, string]; filtered: boolean; exportHref: string | null }) {
+export function ResultBar({
+  matched,
+  noun,
+  filtered,
+  exportHref,
+  linesExportHref,
+}: {
+  matched: number
+  noun: [string, string]
+  filtered: boolean
+  exportHref: string | null
+  /** Records with material lines: one row per line, for analysis. */
+  linesExportHref?: string | null
+}) {
+  const withFormat = (href: string, f: string) => `${href}${href.includes("?") ? "&" : "?"}format=${f}`
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-callout text-muted-foreground">
@@ -109,13 +123,25 @@ export function ResultBar({ matched, noun, filtered, exportHref }: { matched: nu
         {filtered ? " match the filters" : ""}
       </p>
       {exportHref && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {linesExportHref && <span className="text-footnote text-muted-foreground">{noun[1][0]!.toUpperCase() + noun[1].slice(1)}:</span>}
           {(["xlsx", "csv"] as const).map((f) => (
-            <a key={f} href={`${exportHref}${exportHref.includes("?") ? "&" : "?"}format=${f}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}>
+            <a key={f} href={withFormat(exportHref, f)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}>
               <DownloadSimpleIcon className="size-4" aria-hidden="true" />
               {f === "xlsx" ? "Excel" : "CSV"}
             </a>
           ))}
+          {linesExportHref && (
+            <>
+              <span className="ml-2 text-footnote text-muted-foreground">Lines:</span>
+              {(["xlsx", "csv"] as const).map((f) => (
+                <a key={f} href={withFormat(linesExportHref, f)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}>
+                  <DownloadSimpleIcon className="size-4" aria-hidden="true" />
+                  {f === "xlsx" ? "Excel" : "CSV"}
+                </a>
+              ))}
+            </>
+          )}
         </div>
       )}
     </div>

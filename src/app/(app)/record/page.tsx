@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { CaretRightIcon, ScalesIcon, TrashIcon, TruckIcon } from "@phosphor-icons/react/dist/ssr"
+import { CaretRightIcon, FunnelIcon, ReceiptIcon, ScalesIcon, TrashIcon, TruckIcon } from "@phosphor-icons/react/dist/ssr"
 import { rolesForPath } from "@/lib/auth/roles"
 import { requireRole } from "@/lib/auth/session"
 
@@ -9,6 +9,8 @@ export const metadata = { title: "Record – Waste Records" }
 const ENTRIES = [
   { href: "/trips/new", label: "Truck trip", hint: "A truck arriving with a load", icon: TruckIcon },
   { href: "/intake/new", label: "MRF intake", hint: "A load received at the MRF, route A or B", icon: ScalesIcon },
+  { href: "/sorting/new", label: "Sorting", hint: "Materials recovered and residual rejected", icon: FunnelIcon },
+  { href: "/sales/new", label: "Sale", hint: "Materials sold to a buyer", icon: ReceiptIcon },
   { href: "/disposal/new", label: "Disposal", hint: "Residual waste taken to a dumpsite", icon: TrashIcon },
 ] as const
 
@@ -37,7 +39,7 @@ export default async function RecordPage() {
           </li>
         ))}
       </ul>
-      <p className="text-footnote text-muted-foreground">Member deliveries, sorting and sales will be added here.</p>
+      <p className="text-footnote text-muted-foreground">Member deliveries will be added here.</p>
     </div>
   )
 }

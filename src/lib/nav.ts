@@ -18,6 +18,7 @@ export type NavIcon =
   | "intake"
   | "disposal"
   | "sorting"
+  | "sales"
   | "today"
   | "lists"
   | "members"
@@ -53,7 +54,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "trips", label: "Truck trips", href: "/trips", icon: "trips", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: true },
   { key: "intake", label: "MRF intake", href: "/intake", icon: "intake", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: true },
   { key: "disposal", label: "Disposal", href: "/disposal", icon: "disposal", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: true },
-  { key: "sorting", label: "Sorting", href: "/sorting", icon: "sorting", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: false },
+  { key: "sorting", label: "Sorting", href: "/sorting", icon: "sorting", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: true },
+  { key: "sales", label: "Sales", href: "/sales", icon: "sales", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: true },
   { key: "members", label: "Members", href: "/members", icon: "members", section: "Work", roles: ["coop_admin"], ready: false },
   { key: "deliveries", label: "Deliveries", href: "/deliveries", icon: "deliveries", section: "Work", roles: ["coop_admin"], ready: false },
   { key: "payments", label: "Payments", href: "/payments", icon: "payments", section: "Work", roles: ["coop_admin"], ready: false },

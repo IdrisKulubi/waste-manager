@@ -11,6 +11,11 @@ import { addDays, isDateString, todayNairobi, toNairobiDate, type DateString } f
 export const RECORD_LIMITS = {
   truckTripMaxKg: "20000",
   memberDeliveryMaxKg: "1000",
+  sortingLineMaxKg: "20000",
+  /** §7.1: a price per kg above this is a warning (configurable). */
+  salePriceWarnKes: "500",
+  /** Hard ceiling for a price per kg, to catch typing slips. */
+  salePriceMaxKes: "100000",
   /** Older than this many days: a warning for data clerks (§7.1). */
   oldDateWarnDays: 31,
 } as const
@@ -83,7 +88,7 @@ export const optionalText = (max: number, label: string) =>
 
 /** A problem the user may override after confirming (DQ-03, §7.1 warnings). */
 export interface RecordWarning {
-  kind: "duplicate" | "old_date" | "over_capacity"
+  kind: "duplicate" | "old_date" | "over_capacity" | "high_price" | "over_intake"
   message: string
 }
 
