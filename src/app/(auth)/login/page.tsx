@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { PRIVACY_NOTICE } from "@/lib/members/definitions"
 import { LoginForm } from "./login-form"
 
@@ -18,12 +19,14 @@ export default async function LoginPage({
     <main className="grid min-h-svh place-items-center bg-background px-4 py-10">
       <div className="w-full max-w-sm space-y-8">
         <header className="space-y-3 text-center">
-          <span
-            aria-hidden
-            className="mx-auto grid size-12 place-items-center rounded-xl bg-primary text-title-3 font-bold text-primary-foreground"
-          >
-            WR
-          </span>
+          <Image
+            src="/logos/country-logo.png"
+            alt="Taita Taveta County coat of arms"
+            width={80}
+            height={83}
+            className="mx-auto h-20 w-auto"
+            priority
+          />
           <div>
             <h1 className="text-title-1">Waste Records</h1>
             <p className="text-callout text-muted-foreground">Taita Taveta County</p>

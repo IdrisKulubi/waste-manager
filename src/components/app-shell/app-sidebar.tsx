@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -22,7 +23,7 @@ export function AppSidebar({
       className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex"
     >
       <div className="flex h-14 items-center gap-2.5 px-5">
-       
+        <Image src="/logos/country-logo.png" alt="" width={32} height={33} className="size-8 object-contain" priority />
         <div className="leading-tight">
           <p className="text-subhead font-semibold">Waste Records</p>
           <p className="text-caption text-muted-foreground">Taita Taveta County</p>
