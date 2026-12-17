@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/auth/session"
 import { formatDateTime } from "@/lib/format"
 import { isDateString, nairobiDayRange } from "@/lib/time"
 
-export const metadata = { title: "Audit log – Waste Records" }
+export const metadata = { title: "Audit log" }
 
 const PAGE_SIZE = 50
 const ACTIONS = auditActionEnum.enumValues

@@ -11,7 +11,7 @@ import { loadIntakeOptions, loadMaterialOptions } from "@/lib/sorting/queries"
 import { todayNairobi } from "@/lib/time"
 import { DeliveryForm } from "../../delivery-form"
 
-export const metadata = { title: "Change delivery – Waste Records" }
+export const metadata = { title: "Change delivery" }
 
 export default async function EditDeliveryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

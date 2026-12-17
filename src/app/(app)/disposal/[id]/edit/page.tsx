@@ -9,7 +9,7 @@ import { canEditRecord, RECORDING_ROLES } from "@/lib/records/rules"
 import { todayNairobi } from "@/lib/time"
 import { DisposalForm } from "../../disposal-form"
 
-export const metadata = { title: "Change disposal – Waste Records" }
+export const metadata = { title: "Change disposal" }
 
 export default async function EditDisposalPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

@@ -6,7 +6,7 @@ import { todayNairobi } from "@/lib/time"
 import { MemberForm } from "../member-form"
 import { PrivacyNotice } from "../privacy-notice"
 
-export const metadata = { title: "Add member – Waste Records" }
+export const metadata = { title: "Add member" }
 
 export default async function NewMemberPage() {
   await requireRole(...MEMBER_DATA_ROLES)

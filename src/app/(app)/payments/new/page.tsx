@@ -5,7 +5,7 @@ import { PAYMENT_ROLES } from "@/lib/payments/definitions"
 import { todayNairobi } from "@/lib/time"
 import { PaymentForm } from "../payment-form"
 
-export const metadata = { title: "Record payment – Waste Records" }
+export const metadata = { title: "Record payment" }
 
 export default async function NewPaymentPage({ searchParams }: { searchParams: Promise<{ member?: string }> }) {
   await requireRole(...PAYMENT_ROLES)

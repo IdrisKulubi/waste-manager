@@ -10,7 +10,7 @@ import { PAGE_SIZE, toQueryString } from "@/lib/records/list-params"
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHODS } from "@/lib/sales/definitions"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Payments to members – Waste Records" }
+export const metadata = { title: "Payments to members" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

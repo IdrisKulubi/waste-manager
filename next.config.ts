@@ -30,11 +30,26 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  compress: true,
+  images: {
+    // Serve modern formats; the logos are PNGs on disk.
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
   experimental: {
     authInterrupts: true, // forbidden() → 403 page (ADM-04)
+    // Import only the icons/charts/components used, not whole barrel files.
+    optimizePackageImports: ["@phosphor-icons/react", "recharts", "@base-ui/react", "date-fns"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }]
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        // Static files in /public are not content-hashed: cache a week, then revalidate.
+        source: "/logos/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      },
+    ]
   },
 }
 

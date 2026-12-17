@@ -3,7 +3,7 @@ import { CaretRightIcon, FunnelIcon, PackageIcon, ReceiptIcon, ScalesIcon, Trash
 import { rolesForPath } from "@/lib/auth/roles"
 import { requireRole } from "@/lib/auth/session"
 
-export const metadata = { title: "Record – Waste Records" }
+export const metadata = { title: "Record" }
 
 /** The clerk's "Record" hub (DESIGN §7.2): one large button per entry form. */
 const ENTRIES = [

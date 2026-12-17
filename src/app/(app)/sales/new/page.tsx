@@ -9,7 +9,7 @@ import { loadMaterialOptions } from "@/lib/sorting/queries"
 import { todayNairobi } from "@/lib/time"
 import { SaleForm } from "../sale-form"
 
-export const metadata = { title: "Record sale – Waste Records" }
+export const metadata = { title: "Record sale" }
 
 export default async function NewSalePage() {
   const user = await requireRole(...RECORDING_ROLES)

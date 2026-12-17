@@ -8,7 +8,7 @@ import { canEditRecord, RECORDING_ROLES } from "@/lib/records/rules"
 import { todayNairobi } from "@/lib/time"
 import { IntakeForm } from "../../intake-form"
 
-export const metadata = { title: "Change MRF intake – Waste Records" }
+export const metadata = { title: "Change MRF intake" }
 
 export default async function EditIntakePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

@@ -7,7 +7,7 @@ import { isUuid } from "@/lib/records/page-helpers"
 import { todayNairobi } from "@/lib/time"
 import { MemberForm } from "../../member-form"
 
-export const metadata = { title: "Change member – Waste Records" }
+export const metadata = { title: "Change member" }
 
 export default async function EditMemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

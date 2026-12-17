@@ -9,7 +9,7 @@ import { loadIntakeOptions, loadMaterialOptions, loadSortingBatch } from "@/lib/
 import { todayNairobi } from "@/lib/time"
 import { SortingForm } from "../../sorting-form"
 
-export const metadata = { title: "Change sorting batch – Waste Records" }
+export const metadata = { title: "Change sorting batch" }
 
 export default async function EditSortingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

@@ -8,7 +8,7 @@ type Params = Promise<{ list: string }>
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { list } = await params
-  return { title: `${isReferenceSlug(list) ? REFERENCE_DEFINITIONS[list].title : "Reference lists"} – Waste Records` }
+  return { title: `${isReferenceSlug(list) ? REFERENCE_DEFINITIONS[list].title : "Reference lists"}` }
 }
 
 export default async function ReferenceListPage({ params }: { params: Params }) {

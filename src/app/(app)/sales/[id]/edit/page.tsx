@@ -10,7 +10,7 @@ import { loadMaterialOptions } from "@/lib/sorting/queries"
 import { todayNairobi } from "@/lib/time"
 import { SaleForm } from "../../sale-form"
 
-export const metadata = { title: "Change sale – Waste Records" }
+export const metadata = { title: "Change sale" }
 
 export default async function EditSalePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

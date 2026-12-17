@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 import { ToastDemo } from "./toast-demo"
 
-export const metadata = { title: "Toasts (dev) – Waste Records" }
+export const metadata = { title: "Toasts (dev)", robots: { index: false, follow: false } }
 
 /** Development-only showcase of the toast variants (DESIGN.md §11.1). 404 in production. */
 export default function DevToastsPage() {

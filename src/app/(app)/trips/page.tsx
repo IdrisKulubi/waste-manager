@@ -11,7 +11,7 @@ import { LOAD_TYPE_LABELS, LOAD_TYPES, parseTripParams, tripParamsToQuery } from
 import { loadTripFilterOptions, loadTripPage } from "@/lib/trips/queries"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Truck trips – Waste Records" }
+export const metadata = { title: "Truck trips" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

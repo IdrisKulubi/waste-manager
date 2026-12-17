@@ -12,7 +12,7 @@ import { loadBuyerOptions, loadSalePage } from "@/lib/sales/queries"
 import { loadMaterialOptions } from "@/lib/sorting/queries"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Sales – Waste Records" }
+export const metadata = { title: "Sales" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

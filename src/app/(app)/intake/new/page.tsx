@@ -7,7 +7,7 @@ import { RECORDING_ROLES } from "@/lib/records/rules"
 import { todayNairobi } from "@/lib/time"
 import { IntakeForm } from "../intake-form"
 
-export const metadata = { title: "Record MRF intake – Waste Records" }
+export const metadata = { title: "Record MRF intake" }
 
 export default async function NewIntakePage() {
   const user = await requireRole(...RECORDING_ROLES)

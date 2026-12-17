@@ -14,7 +14,7 @@ import { sortingSummary } from "@/lib/sorting/definitions"
 import { loadSortingBatch } from "@/lib/sorting/queries"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Sorting batch – Waste Records" }
+export const metadata = { title: "Sorting batch" }
 
 export default async function SortingBatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

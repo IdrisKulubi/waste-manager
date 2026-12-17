@@ -3,7 +3,7 @@ import { PasswordChangeForm } from "@/components/account/password-change-form"
 import { signOutAction } from "@/lib/actions/account"
 import { requireUser } from "@/lib/auth/session"
 
-export const metadata = { title: "Choose a new password – Waste Records" }
+export const metadata = { title: "Choose a new password", robots: { index: false, follow: false } }
 
 /** Forced password change after first login or an admin reset (ADM-05). */
 export default async function ChangePasswordPage() {

@@ -14,7 +14,7 @@ import { DetailList } from "@/components/records/list-parts"
 import { RecordActions } from "@/components/records/record-actions"
 import { deleteTrip, restoreTrip } from "@/lib/actions/trips"
 
-export const metadata = { title: "Truck trip – Waste Records" }
+export const metadata = { title: "Truck trip" }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

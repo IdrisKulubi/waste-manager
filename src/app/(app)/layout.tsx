@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { AppSidebar } from "@/components/app-shell/app-sidebar"
 import { BottomTabBar } from "@/components/app-shell/bottom-tab-bar"
 import { TopBar } from "@/components/app-shell/top-bar"
@@ -10,6 +11,13 @@ import { ACCOUNT_ITEM, ROLE_LABELS, sidebarSections, tabsForRole } from "@/lib/n
  * translucent top bar on both. Every page under (app) requires an active user;
  * each page also checks its own role with requireRole().
  */
+/** Signed-in pages hold personal data: never index them, even if a crawler gets in. */
+export const metadata: Metadata = {
+  robots: { index: false, follow: false, nocache: true },
+  alternates: { canonical: null },
+  openGraph: null,
+}
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser()
   const { tabs, overflow } = tabsForRole(user.role)

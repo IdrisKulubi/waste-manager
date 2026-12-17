@@ -11,7 +11,7 @@ import { PAGE_SIZE, toQueryString } from "@/lib/records/list-params"
 import { RECORDING_ROLES } from "@/lib/records/rules"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Disposal – Waste Records" }
+export const metadata = { title: "Disposal" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

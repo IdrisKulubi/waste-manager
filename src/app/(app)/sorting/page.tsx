@@ -12,7 +12,7 @@ import { parseSortingParams, sortingParamsToQuery } from "@/lib/sorting/definiti
 import { loadMaterialOptions, loadSortingPage } from "@/lib/sorting/queries"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Sorting – Waste Records" }
+export const metadata = { title: "Sorting" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

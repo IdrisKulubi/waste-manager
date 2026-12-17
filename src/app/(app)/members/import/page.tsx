@@ -4,7 +4,7 @@ import { MEMBER_DATA_ROLES } from "@/lib/members/definitions"
 import { PrivacyNotice } from "../privacy-notice"
 import { ImportFlow } from "./import-flow"
 
-export const metadata = { title: "Import members – Waste Records" }
+export const metadata = { title: "Import members" }
 
 export default async function ImportMembersPage() {
   await requireRole(...MEMBER_DATA_ROLES)

@@ -9,7 +9,7 @@ import { loadIntakeOptions, loadMaterialOptions } from "@/lib/sorting/queries"
 import { todayNairobi } from "@/lib/time"
 import { DeliveryForm } from "../delivery-form"
 
-export const metadata = { title: "Record delivery – Waste Records" }
+export const metadata = { title: "Record delivery" }
 
 export default async function NewDeliveryPage() {
   const user = await requireRole(...RECORDING_ROLES)

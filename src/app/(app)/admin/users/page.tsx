@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/auth/session"
 import { loadSiteOptions } from "@/lib/reference/queries"
 import { UsersList } from "./users-list"
 
-export const metadata = { title: "Users – Waste Records" }
+export const metadata = { title: "Users" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

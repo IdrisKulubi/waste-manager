@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { CategoryBars, GroupedBars, MonthBars } from "@/components/dashboard/charts"
+import { CategoryBars, GroupedBars, MonthBars } from "@/components/dashboard/charts-lazy"
 import { chartNote, DashboardFilterBar, DashboardHeader, dashboardTabs, EmptyPanel, KpiTile, Panel } from "@/components/dashboard/dashboard-parts"
 import { canAccessPath, rolesForPath } from "@/lib/auth/roles"
 import { requireRole } from "@/lib/auth/session"
@@ -17,7 +17,7 @@ import { activeMembersByGroup, computeIndicators, deliveredByMaterial, loadDashb
 import { AGE_BANDS, canSeeMemberData, DISABILITIES, DISABILITY_LABELS, SEX_LABELS } from "@/lib/members/definitions"
 import { toQueryString } from "@/lib/records/list-params"
 
-export const metadata = { title: "Cooperative dashboard – Waste Records" }
+export const metadata = { title: "Cooperative dashboard" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

@@ -11,7 +11,7 @@ import { PAGE_SIZE, toQueryString } from "@/lib/records/list-params"
 import { cn } from "@/lib/utils"
 import { PrivacyNotice } from "./privacy-notice"
 
-export const metadata = { title: "Members – Waste Records" }
+export const metadata = { title: "Members" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

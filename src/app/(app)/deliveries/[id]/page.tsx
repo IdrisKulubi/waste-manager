@@ -14,7 +14,7 @@ import { isUuid } from "@/lib/records/page-helpers"
 import { canDeleteRecord, canEditRecord, canRestoreRecord, WEIGHT_METHOD_LABELS } from "@/lib/records/rules"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Delivery – Waste Records" }
+export const metadata = { title: "Delivery" }
 
 export default async function DeliveryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

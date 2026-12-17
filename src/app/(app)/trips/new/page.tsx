@@ -9,7 +9,7 @@ import { loadTripFormOptions } from "@/lib/trips/queries"
 import { todayNairobi } from "@/lib/time"
 import { TripForm } from "../trip-form"
 
-export const metadata = { title: "Record truck trip – Waste Records" }
+export const metadata = { title: "Record truck trip" }
 
 export default async function NewTripPage() {
   const user = await requireRole(...RECORDING_ROLES)

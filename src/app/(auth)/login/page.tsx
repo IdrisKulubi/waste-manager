@@ -1,8 +1,14 @@
+import type { Metadata } from "next"
 import Image from "next/image"
 import { PRIVACY_NOTICE } from "@/lib/members/definitions"
 import { LoginForm } from "./login-form"
 
-export const metadata = { title: "Sign in – Waste Records" }
+export const metadata: Metadata = {
+  title: "Sign in",
+  description:
+    "Sign in to Taita Taveta County's Waste Records: the digital record and reporting tool for waste collection, MRF intake, sorting, sales, disposal and cooperatives.",
+  alternates: { canonical: "/login" },
+}
 
 function safeCallback(value: string | string[] | undefined): string | undefined {
   const v = Array.isArray(value) ? value[0] : value

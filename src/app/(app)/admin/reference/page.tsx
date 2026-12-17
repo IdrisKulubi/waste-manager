@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth/session"
 import { REFERENCE_DEFINITIONS, REFERENCE_SLUGS } from "@/lib/reference/definitions"
 import { loadReferenceCounts } from "@/lib/reference/queries"
 
-export const metadata = { title: "Reference lists – Waste Records" }
+export const metadata = { title: "Reference lists" }
 
 export default async function ReferenceOverviewPage() {
   await requireRole("sys_admin")

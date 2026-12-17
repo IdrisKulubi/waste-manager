@@ -13,7 +13,7 @@ import { isUuid } from "@/lib/records/page-helpers"
 import { PAYMENT_METHOD_LABELS } from "@/lib/sales/definitions"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Payment – Waste Records" }
+export const metadata = { title: "Payment" }
 
 export default async function PaymentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

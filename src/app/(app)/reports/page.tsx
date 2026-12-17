@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/auth/session"
 import { defaultPeriod, periodChoices, REPORT_PAGE_ROLES, REPORTS, reportsForRole, type ReportCode } from "@/lib/reports/definitions"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Reports – Waste Records" }
+export const metadata = { title: "Reports" }
 
 /**
  * RPT-01: the standard reports R1–R4 as PDF or Excel for a chosen month or quarter.

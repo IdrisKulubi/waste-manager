@@ -8,7 +8,7 @@ import { isUuid } from "@/lib/records/page-helpers"
 import { todayNairobi } from "@/lib/time"
 import { PaymentForm } from "../../payment-form"
 
-export const metadata = { title: "Change payment – Waste Records" }
+export const metadata = { title: "Change payment" }
 
 export default async function EditPaymentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

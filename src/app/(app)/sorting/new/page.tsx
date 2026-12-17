@@ -8,7 +8,7 @@ import { loadIntakeOptions, loadMaterialOptions } from "@/lib/sorting/queries"
 import { todayNairobi } from "@/lib/time"
 import { SortingForm } from "../sorting-form"
 
-export const metadata = { title: "Record sorting – Waste Records" }
+export const metadata = { title: "Record sorting" }
 
 export default async function NewSortingPage() {
   const user = await requireRole(...RECORDING_ROLES)

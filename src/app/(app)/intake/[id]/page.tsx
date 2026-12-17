@@ -15,7 +15,7 @@ import { canDeleteRecord, canEditRecord, canRestoreRecord, WEIGHT_METHOD_LABELS 
 import { formatRegistration } from "@/lib/reference/definitions"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "MRF intake – Waste Records" }
+export const metadata = { title: "MRF intake" }
 
 export default async function IntakePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

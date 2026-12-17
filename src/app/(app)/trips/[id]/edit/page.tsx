@@ -7,7 +7,7 @@ import { loadTrip, loadTripFormOptions } from "@/lib/trips/queries"
 import { todayNairobi } from "@/lib/time"
 import { TripForm } from "../../trip-form"
 
-export const metadata = { title: "Change truck trip – Waste Records" }
+export const metadata = { title: "Change truck trip" }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

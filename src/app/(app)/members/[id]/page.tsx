@@ -12,7 +12,7 @@ import { isUuid } from "@/lib/records/page-helpers"
 import { PAYMENT_METHOD_LABELS } from "@/lib/sales/definitions"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Member – Waste Records" }
+export const metadata = { title: "Member" }
 
 /** One member's details and summary (MEM-05): kg delivered, value, payments, balance. */
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {

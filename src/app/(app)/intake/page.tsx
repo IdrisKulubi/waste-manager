@@ -11,7 +11,7 @@ import { RECORDING_ROLES } from "@/lib/records/rules"
 import { formatRegistration } from "@/lib/reference/definitions"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "MRF intake – Waste Records" }
+export const metadata = { title: "MRF intake" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

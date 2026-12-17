@@ -15,7 +15,7 @@ import { canDeleteRecord, canEditRecord, canRestoreRecord, WEIGHT_METHOD_LABELS 
 import { formatRegistration } from "@/lib/reference/definitions"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Disposal – Waste Records" }
+export const metadata = { title: "Disposal" }
 
 export default async function DisposalPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

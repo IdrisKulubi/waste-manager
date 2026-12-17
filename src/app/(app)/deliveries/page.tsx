@@ -15,7 +15,7 @@ import { RECORDING_ROLES, WEIGHT_METHOD_LABELS } from "@/lib/records/rules"
 import { loadMaterialOptions } from "@/lib/sorting/queries"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Member deliveries – Waste Records" }
+export const metadata = { title: "Member deliveries" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

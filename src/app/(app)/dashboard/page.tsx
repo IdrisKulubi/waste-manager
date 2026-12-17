@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { CategoryBars, GroupedBars, TrendChart } from "@/components/dashboard/charts"
+import { CategoryBars, GroupedBars, TrendChart } from "@/components/dashboard/charts-lazy"
 import { chartNote, DashboardFilterBar, DashboardHeader, dashboardTabs, EmptyPanel, ExportLinks, KpiTile, Panel } from "@/components/dashboard/dashboard-parts"
 import { canAccessPath, isSiteBound, rolesForPath, type AppRole } from "@/lib/auth/roles"
 import { requireRole } from "@/lib/auth/session"
@@ -18,7 +18,7 @@ import {
 import { computeIndicators, countyTrend, loadDashboardOptions, monthlySiteSummary, recoveredByMaterial, truckBreakdowns } from "@/lib/indicators/queries"
 import { toQueryString } from "@/lib/records/list-params"
 
-export const metadata = { title: "Dashboard – Waste Records" }
+export const metadata = { title: "Dashboard" }
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 

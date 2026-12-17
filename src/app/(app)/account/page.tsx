@@ -2,7 +2,7 @@ import { PasswordChangeForm } from "@/components/account/password-change-form"
 import { ROLE_LABELS } from "@/lib/auth/roles"
 import { requireUser } from "@/lib/auth/session"
 
-export const metadata = { title: "Account – Waste Records" }
+export const metadata = { title: "Account" }
 
 export default async function AccountPage() {
   const user = await requireUser()

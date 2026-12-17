@@ -14,7 +14,7 @@ import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/sales/defini
 import { loadSale } from "@/lib/sales/queries"
 import { cn } from "@/lib/utils"
 
-export const metadata = { title: "Sale – Waste Records" }
+export const metadata = { title: "Sale" }
 
 export default async function SalePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
