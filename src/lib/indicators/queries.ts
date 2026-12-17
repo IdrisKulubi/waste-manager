@@ -291,6 +291,26 @@ export async function topBuyers(scope: IndicatorScope, f: Filters, limit = 10, d
     .limit(limit)
 }
 
+/** Sold kg and revenue by material and buyer type (report R3, EPR volumes). */
+export async function soldByMaterialAndBuyerType(scope: IndicatorScope, f: Filters, db: Database = defaultDb) {
+  const rows = await db
+    .select({
+      code: materialCategory.code,
+      name: materialCategory.name,
+      buyerType: buyer.type,
+      kg: NUM(sql`sum(${saleLine.weightKg})`),
+      revenueKes: NUM(sql`sum(${saleLine.lineTotalKes})`),
+    })
+    .from(saleLine)
+    .innerJoin(sale, eq(sale.id, saleLine.saleId))
+    .innerJoin(buyer, eq(buyer.id, sale.buyerId))
+    .innerJoin(materialCategory, eq(materialCategory.id, saleLine.materialId))
+    .where(and(recordScope(scope, sale), between(sale.saleDate, f), placeFilter(sale.siteId, f), materialFilter(saleLine.materialId, f)))
+    .groupBy(materialCategory.id, buyer.type)
+    .orderBy(asc(materialCategory.sortOrder), asc(buyer.type))
+  return rows.map((r) => ({ ...r, averagePrice: averagePrice(r.revenueKes, r.kg) }))
+}
+
 /** Truck tonnes by origin sub-county (County chart 4) and by destination site (§8). */
 export async function truckBreakdowns(scope: IndicatorScope, f: Filters, db: Database = defaultDb) {
   const [byOrigin, byDestination] = await Promise.all([

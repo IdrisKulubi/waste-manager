@@ -12,7 +12,7 @@ import { ACCOUNT_ITEM, ROLE_LABELS, sidebarSections, tabsForRole } from "@/lib/n
  */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser()
-  const { tabs } = tabsForRole(user.role)
+  const { tabs, overflow } = tabsForRole(user.role)
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </main>
       </div>
-      <BottomTabBar tabs={tabs} />
+      <BottomTabBar tabs={tabs} more={[...overflow, ACCOUNT_ITEM]} />
     </div>
   )
 }

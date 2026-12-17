@@ -59,7 +59,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "deliveries", label: "Deliveries", href: "/deliveries", icon: "deliveries", section: "Work", roles: ["coop_admin", "data_clerk", "mrf_supervisor", "county_officer", "sys_admin"], ready: true },
   { key: "payments", label: "Payments", href: "/payments", icon: "payments", section: "Work", roles: ["coop_admin", "sys_admin"], ready: true },
   { key: "sales", label: "Sales", href: "/sales", icon: "sales", section: "Work", roles: ["data_clerk", "mrf_supervisor", "county_officer", "coop_admin", "sys_admin"], ready: true },
-  { key: "reports", label: "Reports", href: "/reports", icon: "reports", section: "Insight", roles: ["county_officer", "viewer", "sys_admin"], ready: false },
+  { key: "reports", label: "Reports", href: "/reports", icon: "reports", section: "Insight", roles: ["mrf_supervisor", "coop_admin", "county_officer", "viewer", "sys_admin"], ready: true },
   { key: "records", label: "All records", href: "/records", icon: "records", section: "Insight", roles: ["county_officer", "sys_admin"], ready: false },
   { key: "lists", label: "Lists", href: "/lists", icon: "lists", section: "Admin", roles: ["mrf_supervisor"], ready: false },
   { key: "users", label: "Users", href: "/admin/users", icon: "users", section: "Admin", roles: ["sys_admin"], ready: true },

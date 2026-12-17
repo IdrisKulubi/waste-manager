@@ -54,6 +54,12 @@ export function formatKes(value: Numeric, opts: { whole?: boolean } = {}): strin
   return opts.whole ? `KES ${fmt(Math.round(n), 0, 0)}` : `KES ${fmt(n, 2, 2)}`
 }
 
+/** Fixed decimals with thousands separators: 22.5 → "22.50" (prices per kg). */
+export function formatFixed(value: Numeric, decimals = 2): string {
+  const n = toNumber(value)
+  return n === null ? DASH : fmt(n, decimals, decimals)
+}
+
 /** Percentage from a ratio: 0.384 → "38.4%". Null/NaN/Infinity (e.g. 0 ÷ 0) → "–". */
 export function formatPct(ratio: Numeric): string {
   const n = toNumber(ratio)
